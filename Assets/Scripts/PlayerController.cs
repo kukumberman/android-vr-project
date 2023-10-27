@@ -9,6 +9,9 @@ public class PlayerController : MonoBehaviour
     }
 
     [SerializeField]
+    private bool _processUpdateOutside;
+
+    [SerializeField]
     private InputType _inputType;
 
     [SerializeField]
@@ -33,6 +36,12 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 _relativeMoveDirection;
     private Transform _xrDevice;
+
+    public bool ProcessUpdateOutside
+    {
+        get => _processUpdateOutside;
+        set => _processUpdateOutside = value;
+    }
 
     public Vector2 RelativeMoveDirection
     {
@@ -65,13 +74,24 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (!_processUpdateOutside)
+        {
+            ProcessTranslation();
+            ProcessRotation();
+        }
+    }
+
+    public void ProcessTranslation()
+    {
         if (_inputType == InputType.AndroidVR)
         {
-            ProcessVrInput();
+            _moveInput.x = 0;
+            _moveInput.y = 0;
         }
         else
         {
-            ProcessDefaultInput();
+            _moveInput.x = Input.GetAxisRaw("Horizontal");
+            _moveInput.y = Input.GetAxisRaw("Vertical");
         }
 
         _translation =
@@ -82,11 +102,26 @@ public class PlayerController : MonoBehaviour
         _origin.Translate(_translation, Space.World);
     }
 
-    private void ProcessDefaultInput()
+    public void ProcessRotation()
     {
-        _moveInput.x = Input.GetAxisRaw("Horizontal");
-        _moveInput.y = Input.GetAxisRaw("Vertical");
+        if (_inputType == InputType.AndroidVR)
+        {
+            ProcessRotationVrInput();
+        }
+        else
+        {
+            ProcessRotationStandaloneInput();
+        }
+    }
 
+    public void PlaceAtPoint(Transform point)
+    {
+        transform.position = point.position;
+        _eulerAngles.y = point.eulerAngles.y;
+    }
+
+    private void ProcessRotationStandaloneInput()
+    {
         _eulerAngles.x -= Input.GetAxisRaw("Mouse Y") * _mouseSensitivity;
         _eulerAngles.x = Mathf.Clamp(_eulerAngles.x, -90, 90);
 
@@ -97,11 +132,8 @@ public class PlayerController : MonoBehaviour
         _head.rotation = Quaternion.Euler(_eulerAngles);
     }
 
-    private void ProcessVrInput()
+    private void ProcessRotationVrInput()
     {
-        _moveInput.x = 0;
-        _moveInput.y = 0;
-
         _eulerAngles.x = 0;
         _eulerAngles.y = _xrDevice.localEulerAngles.y;
 

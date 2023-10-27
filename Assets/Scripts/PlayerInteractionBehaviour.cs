@@ -1,11 +1,15 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
-public class PlayerMovementBehaviour : MonoBehaviour
+public class PlayerInteractionBehaviour : MonoBehaviour
 {
+    public event Action OnMenuAction;
+
     [SerializeField]
     private PlayerController _player;
+
+    [SerializeField]
+    private GameObject _buttons;
 
     private bool _overrideInput = false;
 
@@ -21,8 +25,18 @@ public class PlayerMovementBehaviour : MonoBehaviour
         }
     }
 
-    public void ToggleMovement()
+    public void ShowButtons(bool active)
+    {
+        _buttons.SetActive(active);
+    }
+
+    public void ButtonMovementAction()
     {
         _overrideInput = !_overrideInput;
+    }
+
+    public void ButtonMenuAction()
+    {
+        OnMenuAction.SafeInvoke();
     }
 }

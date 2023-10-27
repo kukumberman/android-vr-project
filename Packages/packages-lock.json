@@ -10,6 +10,15 @@
       },
       "hash": "17e19f289a527844abc08404d0ef6e961927b2d6"
     },
+    "com.kukumberman.unity-core-template": {
+      "version": "https://github.com/kukumberman/Unity-Core-Template.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.nuget.newtonsoft-json": "3.1.0"
+      },
+      "hash": "92a54d904c2b0f3ae3a600bcc4cbc78f0475534d"
+    },
     "com.unity.editorcoroutines": {
       "version": "1.0.0",
       "depth": 1,
@@ -66,6 +75,13 @@
     "com.unity.mobile.android-logcat": {
       "version": "1.3.2",
       "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.nuget.newtonsoft-json": {
+      "version": "3.2.1",
+      "depth": 1,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"

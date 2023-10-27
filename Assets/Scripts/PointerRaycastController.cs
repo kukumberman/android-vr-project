@@ -40,6 +40,8 @@ public sealed class PointerRaycastController : MonoBehaviour
     private FieldInfo m_PointerDataField;
     private Dictionary<int, PointerEventData> m_PointerData;
 
+    public GameObject GazedAtObject => _gazedAtObject;
+
     public Transform Origin
     {
         get => _origin;

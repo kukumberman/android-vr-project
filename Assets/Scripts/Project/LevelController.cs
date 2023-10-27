@@ -9,7 +9,12 @@ public class LevelController : MonoBehaviour
     private Transform _pointGameplay;
 
     [SerializeField]
-    private Transform _content;
+    private Transform _parentContainer;
+
+    [SerializeField]
+    private GameObject _levelPrefab;
+
+    private GameObject _levelContent;
 
     public Transform PointMenu => _pointMenu;
 
@@ -17,11 +22,11 @@ public class LevelController : MonoBehaviour
 
     public void Show()
     {
-        _content.gameObject.SetActive(true);
+        _levelContent = Instantiate(_levelPrefab, _parentContainer);
     }
 
     public void Hide()
     {
-        _content.gameObject.SetActive(false);
+        Destroy(_levelContent.gameObject);
     }
 }

@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public sealed class PointerRaycastController : MonoBehaviour
 {
@@ -34,8 +37,33 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     private Coroutine _coroutine;
 
+    private FieldInfo m_PointerDataField;
+    private Dictionary<int, PointerEventData> m_PointerData;
+
+    public Transform Origin
+    {
+        get => _origin;
+        set
+        {
+            if (value != null)
+            {
+                _origin = value;
+            }
+            else
+            {
+                _origin = transform;
+            }
+        }
+    }
+
     private void Start()
     {
+        var inputModule = EventSystem.current.GetComponent<StandaloneInputModule>();
+        m_PointerDataField = inputModule
+            .GetType()
+            .GetField("m_PointerData", BindingFlags.Instance | BindingFlags.NonPublic);
+        m_PointerData = (Dictionary<int, PointerEventData>)m_PointerDataField.GetValue(inputModule);
+
         if (_origin == null)
         {
             _origin = transform;
@@ -44,27 +72,48 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     private void Update()
     {
+        if (EventSystem.current.IsPointerOverGameObject())
+        {
+            ProcessGraphicRaycast();
+        }
+        else
+        {
+            ProcessPhysicsRaycast();
+        }
+    }
+
+    private void ProcessGraphicRaycast()
+    {
+        var eventData = m_PointerData[PointerInputModule.kMouseLeftId];
+
+        var wasSet = false;
+        foreach (var item in eventData.hovered)
+        {
+            if (item.TryGetComponent<PointerInteractableBehaviour>(out var _))
+            {
+                SetGazedObject(item);
+                wasSet = true;
+                break;
+            }
+        }
+
+        if (!wasSet)
+        {
+            SetGazedObject(null);
+        }
+    }
+
+    private void ProcessPhysicsRaycast()
+    {
         _ray = new Ray(_origin.position, _origin.forward);
 
         if (Physics.Raycast(_ray, out var hit, _maxDistance, _layerMask))
         {
-            if (_gazedAtObject != hit.transform.gameObject)
-            {
-                if (_gazedAtObject != null)
-                {
-                    OnPointerExit();
-                }
-                _gazedAtObject = hit.transform.gameObject;
-                OnPointerEnter();
-            }
+            SetGazedObject(hit.transform.gameObject);
         }
         else
         {
-            if (_gazedAtObject != null)
-            {
-                OnPointerExit();
-                _gazedAtObject = null;
-            }
+            SetGazedObject(null);
         }
 
         if (_debugDrawRay)
@@ -133,7 +182,37 @@ public sealed class PointerRaycastController : MonoBehaviour
             Debug.Log($"OnPointerDoneEvent: {_gazedAtObject.name}");
         }
 
+        // Dima: handle other pointer events?
+        if (_gazedAtObject.TryGetComponent<IPointerClickHandler>(out var clickHandler))
+        {
+            var eventData = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+            };
+            clickHandler.OnPointerClick(eventData);
+        }
+
         handler.OnPointerDone();
         OnPointerDoneEvent?.Invoke();
+    }
+
+    private void SetGazedObject(GameObject gazedAt)
+    {
+        if (_gazedAtObject == gazedAt)
+        {
+            return;
+        }
+
+        if (_gazedAtObject != null)
+        {
+            OnPointerExit();
+        }
+
+        _gazedAtObject = gazedAt;
+
+        if (_gazedAtObject != null)
+        {
+            OnPointerEnter();
+        }
     }
 }

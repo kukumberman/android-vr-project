@@ -51,7 +51,7 @@ public class PlayerController : MonoBehaviour
         Cursor.lockState = CursorLockMode.Confined;
         Cursor.visible = false;
 
-        if (Application.isEditor && Application.platform == RuntimePlatform.Android)
+        if (!Application.isEditor && Application.platform == RuntimePlatform.Android)
         {
             _inputType = InputType.AndroidVR;
         }

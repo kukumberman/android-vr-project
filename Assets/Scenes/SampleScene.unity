@@ -1153,7 +1153,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.01
   far clip plane: 1000
   field of view: 90
   orthographic: 0
@@ -1541,8 +1541,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pointMenu: {fileID: 1964573041}
   _pointGameplay: {fileID: 1826995999}
-  _parentContainer: {fileID: 31701304}
-  _levelPrefab: {fileID: 8426350329916259217, guid: b15bdace106c11c4a901fe76f9c9e13e, type: 3}
 --- !u!1 &1591206749
 GameObject:
   m_ObjectHideFlags: 0

@@ -37,8 +37,6 @@ namespace Project.States
 
             _timer.TICK += Timer_TICK;
 
-            _level.Show();
-
             _playerController.PlaceAtPoint(_level.PointGameplay);
 
             _playerInteraction.ShowButtons(true);
@@ -47,13 +45,15 @@ namespace Project.States
             _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
 
             _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
+
+            _level.LoadScene();
         }
 
         public override void Dispose()
         {
             _timer.TICK -= Timer_TICK;
 
-            _level.Hide();
+            _level.UnloadScene();
 
             _playerInteraction.ShowButtons(false);
             _playerInteraction.OnMenuAction -= PlayerInteraction_OnMenuAction;

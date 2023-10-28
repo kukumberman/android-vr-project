@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
+    path: Assets/Scenes/Scene Level 1.unity
+    guid: d028e6315b30cca42a8b16c3d5a202ed
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 8ef3928219c3a794fa4684cc27d14c1f, type: 2}

@@ -24,10 +24,10 @@ public class PlayerController : MonoBehaviour
     private Transform _head;
 
     [SerializeField]
-    private float _speed;
+    private float _mouseSensitivity;
 
     [SerializeField]
-    private float _mouseSensitivity;
+    private PhysicsMovementBehaviour _movement;
 
     private Vector2 _moveInput;
 
@@ -97,9 +97,8 @@ public class PlayerController : MonoBehaviour
         _translation =
             _relativeMoveDirection.x * _body.right + _relativeMoveDirection.y * _body.forward;
         _translation.Normalize();
-        _translation *= _speed * Time.deltaTime;
 
-        _origin.Translate(_translation, Space.World);
+        _movement.Move(_translation);
     }
 
     public void ProcessRotation()

@@ -29,6 +29,8 @@ namespace Project.States
 
         private Inventory _inventory;
 
+        private bool _overrideInput;
+
         public override void Initialize()
         {
             var inventoryMaxCapacity = 5;
@@ -41,12 +43,18 @@ namespace Project.States
 
             _playerInteraction.ShowButtons(true);
             _playerInteraction.OnMenuAction += PlayerInteraction_OnMenuAction;
+            _playerInteraction.OnMovementAction += PlayerInteraction_OnMovementAction;
 
             _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
 
             _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
 
             _level.LoadScene();
+        }
+
+        private void PlayerInteraction_OnMovementAction()
+        {
+            _overrideInput = !_overrideInput;
         }
 
         public override void Dispose()
@@ -72,6 +80,19 @@ namespace Project.States
                 _playerController.ProcessTranslation();
                 _playerController.ProcessRotation();
             }
+
+            if (_overrideInput)
+            {
+                _playerController.RelativeMoveDirection = new UnityEngine.Vector2(0, 1);
+                _playerController.ProcessFreeLookRotation();
+            }
+            else
+            {
+                _playerController.RelativeMoveDirection = _playerController.MoveInput;
+                _playerController.ProcessClampedRotation();
+            }
+
+            _playerController.ProcessPostRotation();
         }
 
         private void PlayerInteraction_OnMenuAction()

@@ -4,26 +4,13 @@ using UnityEngine;
 public class PlayerInteractionBehaviour : MonoBehaviour
 {
     public event Action OnMenuAction;
+    public event Action OnMovementAction;
 
     [SerializeField]
     private PlayerController _player;
 
     [SerializeField]
     private GameObject _buttons;
-
-    private bool _overrideInput = false;
-
-    private void Update()
-    {
-        if (_overrideInput)
-        {
-            _player.RelativeMoveDirection = new Vector2(0, 1);
-        }
-        else
-        {
-            _player.RelativeMoveDirection = _player.MoveInput;
-        }
-    }
 
     public void ShowButtons(bool active)
     {
@@ -32,7 +19,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
 
     public void ButtonMovementAction()
     {
-        _overrideInput = !_overrideInput;
+        OnMovementAction.SafeInvoke();
     }
 
     public void ButtonMenuAction()

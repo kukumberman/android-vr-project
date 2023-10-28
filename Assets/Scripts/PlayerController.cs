@@ -27,6 +27,14 @@ public class PlayerController : MonoBehaviour
     private float _mouseSensitivity;
 
     [SerializeField]
+    [Range(0, 360)]
+    private float _headMaxAngle;
+
+    [SerializeField]
+    [Range(0, 1)]
+    private float _headSmoothFactor01 = 0.1f;
+
+    [SerializeField]
     private PhysicsMovementBehaviour _movement;
 
     private Vector2 _moveInput;
@@ -36,6 +44,9 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 _relativeMoveDirection;
     private Transform _xrDevice;
+
+    private float _targetBodyAngle;
+    private float _currentBodyAngle;
 
     public bool ProcessUpdateOutside
     {
@@ -81,6 +92,26 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void OnDrawGizmos()
+    {
+#if UNITY_EDITOR
+        if (_body == null)
+        {
+            return;
+        }
+
+        var origin = _body.transform.position;
+
+        var halfAngle = _headMaxAngle * 0.5f - _body.eulerAngles.y;
+        var pointFrom = Quaternion.AngleAxis(-halfAngle, Vector3.up) * Vector3.forward;
+        var pointTo = Quaternion.AngleAxis(halfAngle, Vector3.up) * Vector3.forward;
+        var color = Color.blue;
+        color.a = 0.2f;
+        UnityEditor.Handles.color = color;
+        UnityEditor.Handles.DrawSolidArc(origin, Vector3.up, pointFrom, _headMaxAngle, 2);
+#endif
+    }
+
     public void ProcessTranslation()
     {
         if (_inputType == InputType.AndroidVR)
@@ -113,10 +144,43 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void ProcessClampedRotation()
+    {
+        var headForward = _xrDevice.forward;
+        headForward.y = 0;
+        headForward.Normalize();
+
+        var angle = Vector3.SignedAngle(_body.forward, headForward, Vector3.up);
+        var halfAngle = _headMaxAngle * 0.5f;
+
+        if (Mathf.Abs(angle) >= halfAngle)
+        {
+            _targetBodyAngle = _body.eulerAngles.y + Mathf.Sign(angle) * halfAngle;
+        }
+    }
+
+    public void ProcessFreeLookRotation()
+    {
+        _targetBodyAngle = _eulerAngles.y;
+    }
+
+    public void ProcessPostRotation()
+    {
+        _currentBodyAngle = Mathf.LerpAngle(
+            _currentBodyAngle,
+            _targetBodyAngle,
+            _headSmoothFactor01 * 50 * Time.deltaTime
+        );
+
+        _body.rotation = Quaternion.AngleAxis(_currentBodyAngle, Vector3.up);
+    }
+
     public void PlaceAtPoint(Transform point)
     {
         transform.position = point.position;
         _eulerAngles.y = point.eulerAngles.y;
+        _currentBodyAngle = _eulerAngles.y;
+        _targetBodyAngle = _eulerAngles.y;
     }
 
     private void ProcessRotationStandaloneInput()
@@ -127,7 +191,6 @@ public class PlayerController : MonoBehaviour
         _eulerAngles.y += Input.GetAxisRaw("Mouse X") * _mouseSensitivity;
         _eulerAngles.y %= 360;
 
-        _body.rotation = Quaternion.AngleAxis(_eulerAngles.y, Vector3.up);
         _head.rotation = Quaternion.Euler(_eulerAngles);
     }
 
@@ -136,7 +199,6 @@ public class PlayerController : MonoBehaviour
         _eulerAngles.x = 0;
         _eulerAngles.y = _xrDevice.localEulerAngles.y;
 
-        _body.rotation = Quaternion.AngleAxis(_eulerAngles.y, Vector3.up);
         _head.localRotation = Quaternion.identity;
     }
 }

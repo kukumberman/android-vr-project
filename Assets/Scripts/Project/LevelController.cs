@@ -1,9 +1,12 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class LevelController : MonoBehaviour
 {
+    public event Action OnLevelLoaded;
+
     private const int kTempSceneIndex = 1;
 
     // Dima: fetch points from location scene, instead of storing it here
@@ -49,6 +52,7 @@ public class LevelController : MonoBehaviour
     {
         var operation = SceneManager.LoadSceneAsync(kTempSceneIndex, LoadSceneMode.Additive);
         yield return operation;
+        OnLevelLoaded.SafeInvoke();
     }
 
     private void SceneManager_sceneLoaded(Scene scene, LoadSceneMode mode)

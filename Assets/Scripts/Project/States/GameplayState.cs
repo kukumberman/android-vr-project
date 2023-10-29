@@ -24,7 +24,6 @@ namespace Project.States
         [Inject]
         private PointerRaycastController _pointerRaycaster;
 
-        [Inject]
         private InventoryView _inventoryView;
 
         private Inventory _inventory;
@@ -33,11 +32,10 @@ namespace Project.States
 
         public override void Initialize()
         {
-            var inventoryMaxCapacity = 5;
-            _inventoryView.Setup(inventoryMaxCapacity);
-            _inventory = new Inventory(inventoryMaxCapacity);
+            _inventoryView = _playerController.GetComponent<InventoryView>();
 
-            _timer.TICK += Timer_TICK;
+            _inventoryView.Setup(_inventoryView.SlotsCount);
+            _inventory = new Inventory(_inventoryView.SlotsCount);
 
             _playerController.PlaceAtPoint(_level.PointGameplay);
 
@@ -49,18 +47,15 @@ namespace Project.States
 
             _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
 
+            _level.OnLevelLoaded += Level_OnLevelLoaded;
             _level.LoadScene();
-        }
-
-        private void PlayerInteraction_OnMovementAction()
-        {
-            _overrideInput = !_overrideInput;
         }
 
         public override void Dispose()
         {
             _timer.TICK -= Timer_TICK;
 
+            _level.OnLevelLoaded -= Level_OnLevelLoaded;
             _level.UnloadScene();
 
             _playerInteraction.ShowButtons(false);
@@ -93,6 +88,16 @@ namespace Project.States
             }
 
             _playerController.ProcessPostRotation();
+        }
+
+        private void Level_OnLevelLoaded()
+        {
+            _timer.TICK += Timer_TICK;
+        }
+
+        private void PlayerInteraction_OnMovementAction()
+        {
+            _overrideInput = !_overrideInput;
         }
 
         private void PlayerInteraction_OnMenuAction()

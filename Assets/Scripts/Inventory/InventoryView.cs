@@ -7,37 +7,38 @@ public sealed class InventoryView : MonoBehaviour
     private InventoryItemBehaviour[] _prefabs;
 
     [SerializeField]
-    private Transform _origin;
+    private Transform[] _slots;
 
     [SerializeField]
-    private GridPlacement _grid;
+    private float _slotItemScale;
 
-    private InventoryItemBehaviour[] _slots;
+    [Header("Debug")]
+    [SerializeField]
+    private bool _debugDrawGizmo;
+
+    [SerializeField]
+    private float _debugGizmoRadius;
+
+    private InventoryItemBehaviour[] _existingItems;
 
     private Dictionary<EInventoryItemType, InventoryItemBehaviour> _map;
 
+    public int SlotsCount => _slots.Length;
+
     private void OnDrawGizmos()
     {
-        if (_origin == null)
+        if (_debugDrawGizmo)
         {
-            return;
-        }
-
-        var radius = _grid.ChunkSize * 0.5f;
-
-        for (int i = 0; i < _grid.GridSize.x; i++)
-        {
-            var pos = GetPositionAt(i);
-            Gizmos.DrawWireSphere(pos, radius);
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                Gizmos.DrawWireSphere(_slots[i].position, _debugGizmoRadius);
+            }
         }
     }
 
     public void Setup(int maxCapacity)
     {
-        _grid.GridSize.x = maxCapacity;
-        _grid.GridSize.y = 1;
-
-        _slots = new InventoryItemBehaviour[maxCapacity];
+        _existingItems = new InventoryItemBehaviour[maxCapacity];
 
         _map = new Dictionary<EInventoryItemType, InventoryItemBehaviour>();
 
@@ -52,18 +53,18 @@ public sealed class InventoryView : MonoBehaviour
     {
         for (int i = 0; i < items.Count; i++)
         {
-            if (_slots[i] == null && items[i] != EInventoryItemType.None)
+            if (_existingItems[i] == null && items[i] != EInventoryItemType.None)
             {
                 CreateNewAt(items[i], i);
             }
 
             if (
                 items[i] != EInventoryItemType.None
-                && _slots[i] != null
-                && _slots[i].ItemType != items[i]
+                && _existingItems[i] != null
+                && _existingItems[i].ItemType != items[i]
             )
             {
-                Destroy(_slots[i].gameObject);
+                Destroy(_existingItems[i].gameObject);
 
                 CreateNewAt(items[i], i);
             }
@@ -72,28 +73,22 @@ public sealed class InventoryView : MonoBehaviour
 
     public void Clear()
     {
-        for (int i = 0; i < _slots.Length; i++)
+        for (int i = 0; i < _existingItems.Length; i++)
         {
-            if (_slots[i] != null)
+            if (_existingItems[i] != null)
             {
-                Destroy(_slots[i].gameObject);
+                Destroy(_existingItems[i].gameObject);
             }
         }
     }
 
-    private Vector3 GetPositionAt(int index)
-    {
-        var pos2d = _grid.GetPosition(index, 0);
-        return _origin.TransformPoint(pos2d);
-    }
-
     private void CreateNewAt(EInventoryItemType type, int index)
     {
-        var pos = GetPositionAt(index);
-        var instance = Instantiate(_map[type], _origin);
+        var instance = Instantiate(_map[type], _slots[index]);
         instance.FixMe_InsideInventory = true;
         instance.FixMe_SlotIndex = index;
-        _slots[index] = instance;
-        instance.transform.position = pos;
+        _existingItems[index] = instance;
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localScale = Vector3.one * _slotItemScale;
     }
 }

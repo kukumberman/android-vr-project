@@ -21,13 +21,7 @@ namespace Project.States
         private WorldCanvasHudFactory _hudFactory;
 
         [Inject]
-        private PlayerController _playerController;
-
-        [Inject]
         private PlayerInteractionBehaviour _playerInteraction;
-
-        [Inject]
-        private LevelController _levelController;
 
         public override void Initialize()
         {

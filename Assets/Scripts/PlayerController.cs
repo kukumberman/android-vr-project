@@ -37,6 +37,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField]
     private PhysicsMovementBehaviour _movement;
 
+    [Header("Debug")]
+    [SerializeField]
+    private bool _debugDrawGizmos;
+
     private Vector2 _moveInput;
 
     private Vector3 _translation;
@@ -47,6 +51,8 @@ public class PlayerController : MonoBehaviour
 
     private float _targetBodyAngle;
     private float _currentBodyAngle;
+
+    private Vector3 _headVrAnglesOffset;
 
     public bool ProcessUpdateOutside
     {
@@ -65,6 +71,8 @@ public class PlayerController : MonoBehaviour
     }
 
     public Vector2 MoveInput => _moveInput;
+
+    public float PitchAngle => _eulerAngles.x;
 
     private void Start()
     {
@@ -94,6 +102,10 @@ public class PlayerController : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        if (!_debugDrawGizmos)
+        {
+            return;
+        }
 #if UNITY_EDITOR
         if (_body == null)
         {
@@ -179,8 +191,14 @@ public class PlayerController : MonoBehaviour
     {
         transform.position = point.position;
         _eulerAngles.y = point.eulerAngles.y;
+        _eulerAngles.x = point.eulerAngles.x;
+
         _currentBodyAngle = _eulerAngles.y;
         _targetBodyAngle = _eulerAngles.y;
+
+        _headVrAnglesOffset = new Vector3(0, _eulerAngles.y, 0);
+
+        _body.rotation = Quaternion.AngleAxis(_eulerAngles.y, Vector3.up);
     }
 
     private void ProcessRotationStandaloneInput()
@@ -196,9 +214,15 @@ public class PlayerController : MonoBehaviour
 
     private void ProcessRotationVrInput()
     {
-        _eulerAngles.x = 0;
-        _eulerAngles.y = _xrDevice.localEulerAngles.y;
+        _eulerAngles.x = _xrDevice.eulerAngles.x;
 
-        _head.localRotation = Quaternion.identity;
+        if (_eulerAngles.x > 180)
+        {
+            _eulerAngles.x -= 360;
+        }
+
+        _eulerAngles.y = _xrDevice.eulerAngles.y;
+
+        _head.localRotation = Quaternion.Euler(_headVrAnglesOffset);
     }
 }

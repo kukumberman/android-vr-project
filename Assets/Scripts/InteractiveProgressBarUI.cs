@@ -30,6 +30,11 @@ public sealed class InteractiveProgressBarUI : MonoBehaviour
 
     private void Awake()
     {
+        if (_raycaster == null)
+        {
+            _raycaster = FindObjectOfType<PointerRaycastController>();
+        }
+
         _containerProgress.gameObject.SetActive(false);
     }
 

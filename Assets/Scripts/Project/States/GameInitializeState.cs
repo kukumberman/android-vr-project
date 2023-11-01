@@ -20,13 +20,8 @@ namespace Project.States
         [Inject]
         private WorldCanvasHudFactory _hudFactory;
 
-        [Inject]
-        private PlayerInteractionBehaviour _playerInteraction;
-
         public override void Initialize()
         {
-            SetupScene();
-
             _context.Install(new HudManager(_hudFactory));
             _context.ApplyInstall();
 
@@ -55,11 +50,6 @@ namespace Project.States
                     );
                     return new MainMenuState();
             }
-        }
-
-        private void SetupScene()
-        {
-            _playerInteraction.ShowButtons(false);
         }
     }
 }

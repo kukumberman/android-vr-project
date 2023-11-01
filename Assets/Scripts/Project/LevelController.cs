@@ -9,21 +9,15 @@ public class LevelController : MonoBehaviour
 
     private const int kTempSceneIndex = 1;
 
-    // Dima: fetch points from location scene, instead of storing it here
+    [SerializeField]
+    private PlayerController _playerPrefab;
 
     [SerializeField]
-    private Transform _pointMenu;
-
-    [SerializeField]
-    private Transform _pointGameplay;
+    private PlayerCameraController _menuCameraController;
 
     private Coroutine _coroutine;
 
     private Scene _loadedScene;
-
-    public Transform PointMenu => _pointMenu;
-
-    public Transform PointGameplay => _pointGameplay;
 
     public void LoadScene()
     {
@@ -46,6 +40,28 @@ public class LevelController : MonoBehaviour
         {
             SceneManager.UnloadSceneAsync(_loadedScene, UnloadSceneOptions.None);
         }
+    }
+
+    public PlayerController SpawnLocalPlayer()
+    {
+        var player = Instantiate(_playerPrefab);
+
+        var locationView = FindObjectOfType<LocationLevelView>();
+        player.PlaceAtPoint(locationView.SpawnPoints[0]);
+
+        return player;
+    }
+
+    public void DestroyLocalPlayer(PlayerController player)
+    {
+        Destroy(player.gameObject);
+    }
+
+    public void ToggleMenuCamera(bool active)
+    {
+        _menuCameraController.ResetEulerAngles();
+
+        _menuCameraController.gameObject.SetActive(active);
     }
 
     private IEnumerator MyCoroutine()

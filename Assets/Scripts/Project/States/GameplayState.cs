@@ -1,4 +1,3 @@
-using Game.Core;
 using Game.States;
 using Injection;
 
@@ -10,42 +9,20 @@ namespace Project.States
         private GameStateManager _gameStateManager;
 
         [Inject]
-        private Timer _timer;
-
-        [Inject]
         private LevelController _level;
-
-        [Inject]
-        private PlayerController _playerController;
-
-        [Inject]
-        private PlayerInteractionBehaviour _playerInteraction;
 
         [Inject]
         private PointerRaycastController _pointerRaycaster;
 
+        private PlayerController _playerController;
+        private PlayerInteractionBehaviour _playerInteraction;
         private InventoryView _inventoryView;
 
         private Inventory _inventory;
 
-        private bool _overrideInput;
-
         public override void Initialize()
         {
-            _inventoryView = _playerController.GetComponent<InventoryView>();
-
-            _inventoryView.Setup(_inventoryView.SlotsCount);
-            _inventory = new Inventory(_inventoryView.SlotsCount);
-
-            _playerController.PlaceAtPoint(_level.PointGameplay);
-
-            _playerInteraction.ShowButtons(true);
-            _playerInteraction.OnMenuAction += PlayerInteraction_OnMenuAction;
-            _playerInteraction.OnMovementAction += PlayerInteraction_OnMovementAction;
-
             _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
-
-            _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
 
             _level.OnLevelLoaded += Level_OnLevelLoaded;
             _level.LoadScene();
@@ -53,51 +30,52 @@ namespace Project.States
 
         public override void Dispose()
         {
-            _timer.TICK -= Timer_TICK;
+            _level.ToggleMenuCamera(true);
 
             _level.OnLevelLoaded -= Level_OnLevelLoaded;
             _level.UnloadScene();
 
             _playerInteraction.ShowButtons(false);
             _playerInteraction.OnMenuAction -= PlayerInteraction_OnMenuAction;
-
-            _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
+            _playerInteraction.OnMovementAction -= PlayerInteraction_OnMovementAction;
 
             _inventory.OnInventoryChanged -= Inventory_OnInventoryChanged;
 
             _inventoryView.Clear();
-        }
 
-        private void Timer_TICK()
-        {
-            if (_playerController.ProcessUpdateOutside)
-            {
-                _playerController.ProcessTranslation();
-                _playerController.ProcessRotation();
-            }
+            _level.DestroyLocalPlayer(_playerController);
 
-            if (_overrideInput)
-            {
-                _playerController.RelativeMoveDirection = new UnityEngine.Vector2(0, 1);
-                _playerController.ProcessFreeLookRotation();
-            }
-            else
-            {
-                _playerController.RelativeMoveDirection = _playerController.MoveInput;
-                _playerController.ProcessClampedRotation();
-            }
-
-            _playerController.ProcessPostRotation();
+            _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
         }
 
         private void Level_OnLevelLoaded()
         {
-            _timer.TICK += Timer_TICK;
+            _playerController = _level.SpawnLocalPlayer();
+            _level.ToggleMenuCamera(false);
+
+            _playerInteraction = _playerController.GetComponent<PlayerInteractionBehaviour>();
+            _inventoryView = _playerController.GetComponent<InventoryView>();
+
+            _inventoryView.Setup(_inventoryView.SlotsCount);
+            _inventory = new Inventory(_inventoryView.SlotsCount);
+
+            _playerInteraction.ShowButtons(true);
+            _playerInteraction.OnMenuAction += PlayerInteraction_OnMenuAction;
+            _playerInteraction.OnMovementAction += PlayerInteraction_OnMovementAction;
+
+            _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
         }
 
         private void PlayerInteraction_OnMovementAction()
         {
-            _overrideInput = !_overrideInput;
+            if (_playerController.CurrentState == PlayerController.PlayerState.MovingForward)
+            {
+                _playerController.CurrentState = PlayerController.PlayerState.Idle;
+            }
+            else
+            {
+                _playerController.CurrentState = PlayerController.PlayerState.MovingForward;
+            }
         }
 
         private void PlayerInteraction_OnMenuAction()

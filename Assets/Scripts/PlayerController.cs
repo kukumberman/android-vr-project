@@ -8,8 +8,11 @@ public class PlayerController : MonoBehaviour
         AndroidVR,
     }
 
-    [SerializeField]
-    private bool _processUpdateOutside;
+    public enum PlayerState
+    {
+        Idle,
+        MovingForward,
+    }
 
     [SerializeField]
     private InputType _inputType;
@@ -19,12 +22,6 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField]
     private Transform _body;
-
-    [SerializeField]
-    private Transform _head;
-
-    [SerializeField]
-    private float _mouseSensitivity;
 
     [SerializeField]
     [Range(0, 360)]
@@ -37,6 +34,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField]
     private PhysicsMovementBehaviour _movement;
 
+    [SerializeField]
+    private PlayerCameraController _cameraController;
+
     [Header("Debug")]
     [SerializeField]
     private bool _debugDrawGizmos;
@@ -44,35 +44,21 @@ public class PlayerController : MonoBehaviour
     private Vector2 _moveInput;
 
     private Vector3 _translation;
-    private Vector3 _eulerAngles;
 
     private Vector2 _relativeMoveDirection;
-    private Transform _xrDevice;
 
     private float _targetBodyAngle;
     private float _currentBodyAngle;
 
-    private Vector3 _headVrAnglesOffset;
+    private PlayerState _currentState;
 
-    public bool ProcessUpdateOutside
+    public PlayerState CurrentState
     {
-        get => _processUpdateOutside;
-        set => _processUpdateOutside = value;
+        get => _currentState;
+        set => _currentState = value;
     }
 
-    public Vector2 RelativeMoveDirection
-    {
-        get => _relativeMoveDirection;
-        set
-        {
-            _relativeMoveDirection.x = Mathf.Clamp(value.x, -1, 1);
-            _relativeMoveDirection.y = Mathf.Clamp(value.y, -1, 1);
-        }
-    }
-
-    public Vector2 MoveInput => _moveInput;
-
-    public float PitchAngle => _eulerAngles.x;
+    public float PitchAngle => _cameraController.PitchAngle;
 
     private void Start()
     {
@@ -84,20 +70,30 @@ public class PlayerController : MonoBehaviour
             _inputType = InputType.AndroidVR;
         }
 
-        _eulerAngles.x = _head.eulerAngles.x;
-        _eulerAngles.y = _origin.eulerAngles.y;
         _origin.eulerAngles = Vector3.zero;
-
-        _xrDevice = _head.GetChild(0);
     }
 
     private void Update()
     {
-        if (!_processUpdateOutside)
+        ProcessMovementInput();
+
+        if (_currentState == PlayerState.MovingForward)
         {
-            ProcessTranslation();
-            ProcessRotation();
+            _relativeMoveDirection.x = 0;
+            _relativeMoveDirection.y = 1;
+
+            ProcessFreeLookRotation();
         }
+        else if (_currentState == PlayerState.Idle)
+        {
+            _relativeMoveDirection.x = _moveInput.x;
+            _relativeMoveDirection.y = _moveInput.y;
+
+            ProcessClampedRotation();
+        }
+
+        ProcessTranslation();
+        ProcessBodyRotation();
     }
 
     private void OnDrawGizmos()
@@ -126,17 +122,6 @@ public class PlayerController : MonoBehaviour
 
     public void ProcessTranslation()
     {
-        if (_inputType == InputType.AndroidVR)
-        {
-            _moveInput.x = 0;
-            _moveInput.y = 0;
-        }
-        else
-        {
-            _moveInput.x = Input.GetAxisRaw("Horizontal");
-            _moveInput.y = Input.GetAxisRaw("Vertical");
-        }
-
         _translation =
             _relativeMoveDirection.x * _body.right + _relativeMoveDirection.y * _body.forward;
         _translation.Normalize();
@@ -144,21 +129,9 @@ public class PlayerController : MonoBehaviour
         _movement.Move(_translation);
     }
 
-    public void ProcessRotation()
+    private void ProcessClampedRotation()
     {
-        if (_inputType == InputType.AndroidVR)
-        {
-            ProcessRotationVrInput();
-        }
-        else
-        {
-            ProcessRotationStandaloneInput();
-        }
-    }
-
-    public void ProcessClampedRotation()
-    {
-        var headForward = _xrDevice.forward;
+        var headForward = _cameraController.Forward;
         headForward.y = 0;
         headForward.Normalize();
 
@@ -171,12 +144,12 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void ProcessFreeLookRotation()
+    private void ProcessFreeLookRotation()
     {
-        _targetBodyAngle = _eulerAngles.y;
+        _targetBodyAngle = _cameraController.YawAngle;
     }
 
-    public void ProcessPostRotation()
+    private void ProcessBodyRotation()
     {
         _currentBodyAngle = Mathf.LerpAngle(
             _currentBodyAngle,
@@ -190,39 +163,26 @@ public class PlayerController : MonoBehaviour
     public void PlaceAtPoint(Transform point)
     {
         transform.position = point.position;
-        _eulerAngles.y = point.eulerAngles.y;
-        _eulerAngles.x = point.eulerAngles.x;
 
-        _currentBodyAngle = _eulerAngles.y;
-        _targetBodyAngle = _eulerAngles.y;
+        _cameraController.SetupEulerAnglesFromPoint(point);
 
-        _headVrAnglesOffset = new Vector3(0, _eulerAngles.y, 0);
+        _targetBodyAngle = _cameraController.YawAngle;
+        _currentBodyAngle = _targetBodyAngle;
 
-        _body.rotation = Quaternion.AngleAxis(_eulerAngles.y, Vector3.up);
+        _body.rotation = Quaternion.AngleAxis(_currentBodyAngle, Vector3.up);
     }
 
-    private void ProcessRotationStandaloneInput()
+    private void ProcessMovementInput()
     {
-        _eulerAngles.x -= Input.GetAxisRaw("Mouse Y") * _mouseSensitivity;
-        _eulerAngles.x = Mathf.Clamp(_eulerAngles.x, -90, 90);
-
-        _eulerAngles.y += Input.GetAxisRaw("Mouse X") * _mouseSensitivity;
-        _eulerAngles.y %= 360;
-
-        _head.rotation = Quaternion.Euler(_eulerAngles);
-    }
-
-    private void ProcessRotationVrInput()
-    {
-        _eulerAngles.x = _xrDevice.eulerAngles.x;
-
-        if (_eulerAngles.x > 180)
+        if (_inputType == InputType.AndroidVR)
         {
-            _eulerAngles.x -= 360;
+            _moveInput.x = 0;
+            _moveInput.y = 0;
         }
-
-        _eulerAngles.y = _xrDevice.eulerAngles.y;
-
-        _head.localRotation = Quaternion.Euler(_headVrAnglesOffset);
+        else
+        {
+            _moveInput.x = Input.GetAxisRaw("Horizontal");
+            _moveInput.y = Input.GetAxisRaw("Vertical");
+        }
     }
 }

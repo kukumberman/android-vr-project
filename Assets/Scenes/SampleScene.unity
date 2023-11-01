@@ -2038,6 +2038,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08f23aca32b80d94c9e44146e9d3e463, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _camera: {fileID: 963194227}
 --- !u!4 &1934436085
 Transform:
   m_ObjectHideFlags: 0
@@ -2062,7 +2063,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1964573041}
-  - component: {fileID: 1964573042}
   m_Layer: 0
   m_Name: Menu
   m_TagString: Untagged
@@ -2085,20 +2085,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1856968797}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1964573042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1964573040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c67e802a88e5274eb3c59b4a8b4bd31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Angle: {x: 0, y: 0, z: 0}
-  OtherAngle: {x: 0, y: 0, z: 0}
 --- !u!1001 &1978890373
 PrefabInstance:
   m_ObjectHideFlags: 0

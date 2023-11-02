@@ -46,7 +46,7 @@ public class LevelController : MonoBehaviour
     {
         var player = Instantiate(_playerPrefab);
 
-        var locationView = FindObjectOfType<LocationLevelView>();
+        var locationView = FindFirstObjectByType<LocationLevelView>();
         player.PlaceAtPoint(locationView.SpawnPoints[0]);
 
         return player;

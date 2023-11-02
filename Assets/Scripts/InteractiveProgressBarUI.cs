@@ -44,7 +44,7 @@ public sealed class InteractiveProgressBarUI : MonoBehaviour
 
         if (_raycaster == null)
         {
-            _raycaster = FindObjectOfType<PointerRaycastController>();
+            _raycaster = FindFirstObjectByType<PointerRaycastController>();
         }
 
         _containerProgress.gameObject.SetActive(false);

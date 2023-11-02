@@ -58,6 +58,8 @@ public sealed class PointerRaycastController : MonoBehaviour
         }
     }
 
+    public float HitDistance { get; private set; }
+
     private void Start()
     {
         var inputModule = EventSystem.current.GetComponent<StandaloneInputModule>();
@@ -74,6 +76,8 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     private void Update()
     {
+        _ray = new Ray(_origin.position, _origin.forward);
+
         if (EventSystem.current.IsPointerOverGameObject())
         {
             ProcessGraphicRaycast();
@@ -81,6 +85,12 @@ public sealed class PointerRaycastController : MonoBehaviour
         else
         {
             ProcessPhysicsRaycast();
+        }
+
+        if (_debugDrawRay)
+        {
+            var color = _gazedAtObject != null ? Color.green : Color.red;
+            Debug.DrawLine(_ray.origin, _ray.GetPoint(HitDistance), color);
         }
     }
 
@@ -99,6 +109,21 @@ public sealed class PointerRaycastController : MonoBehaviour
             }
         }
 
+        foreach (var item in eventData.hovered)
+        {
+            if (item.TryGetComponent<Canvas>(out var canvas))
+            {
+                var plane = new Plane(-canvas.transform.forward, canvas.transform.position);
+
+                if (plane.Raycast(_ray, out var distance))
+                {
+                    HitDistance = distance;
+                }
+
+                break;
+            }
+        }
+
         if (!wasSet)
         {
             SetGazedObject(null);
@@ -107,22 +132,17 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     private void ProcessPhysicsRaycast()
     {
-        _ray = new Ray(_origin.position, _origin.forward);
-
         if (Physics.Raycast(_ray, out var hit, _maxDistance, _layerMask))
         {
             SetGazedObject(hit.transform.gameObject);
+
+            HitDistance = hit.distance;
         }
         else
         {
             SetGazedObject(null);
-        }
 
-        if (_debugDrawRay)
-        {
-            var color = _gazedAtObject != null ? Color.green : Color.red;
-            var distance = _gazedAtObject != null ? hit.distance : _maxDistance;
-            Debug.DrawLine(_ray.origin, _ray.GetPoint(distance), color);
+            HitDistance = _maxDistance;
         }
     }
 

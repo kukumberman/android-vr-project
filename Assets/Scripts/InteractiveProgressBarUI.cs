@@ -12,6 +12,15 @@ public sealed class InteractiveProgressBarUI : MonoBehaviour
     [SerializeField]
     private PointerRaycastController _raycaster;
 
+    [SerializeField]
+    private Canvas _canvas;
+
+    [SerializeField]
+    private float _planeMinDistance;
+
+    private float _cachedPositionDepth;
+    private float _cachedScale;
+
     private void OnEnable()
     {
         _raycaster.OnPointerEnterEvent += Raycaster_OnPointerEnterEvent;
@@ -30,12 +39,33 @@ public sealed class InteractiveProgressBarUI : MonoBehaviour
 
     private void Awake()
     {
+        _cachedPositionDepth = _canvas.transform.position.z;
+        _cachedScale = _canvas.transform.localScale.x;
+
         if (_raycaster == null)
         {
             _raycaster = FindObjectOfType<PointerRaycastController>();
         }
 
         _containerProgress.gameObject.SetActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        if (_canvas.renderMode == RenderMode.ScreenSpaceCamera)
+        {
+            _canvas.planeDistance = Mathf.Max(_planeMinDistance, _raycaster.HitDistance);
+        }
+        else if (_canvas.renderMode == RenderMode.WorldSpace)
+        {
+            var hitDistance = Mathf.Max(_planeMinDistance, _raycaster.HitDistance);
+            var scale = _cachedScale * hitDistance / _cachedPositionDepth;
+            _canvas.transform.localScale = Vector3.one * scale;
+
+            var pos = _canvas.transform.localPosition;
+            pos.z = hitDistance;
+            _canvas.transform.localPosition = pos;
+        }
     }
 
     private void Raycaster_OnPointerEnterEvent()

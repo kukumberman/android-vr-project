@@ -25,7 +25,7 @@ namespace Project.States
 
         public override void Initialize()
         {
-            _context.Install(new HudManager(_hudFactory));
+            _context.InstallByName("HudManager_WorldCanvas", new HudManager(_hudFactory));
             _context.ApplyInstall();
 
 #if UNITY_EDITOR

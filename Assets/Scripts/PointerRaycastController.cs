@@ -12,6 +12,8 @@ public sealed class PointerRaycastController : MonoBehaviour
     public event Action<float> OnPointerProgressEvent;
     public event Action OnPointerDoneEvent;
 
+    public bool ShouldProcessGraphicRaycast;
+
     [SerializeField]
     private Transform _origin;
 
@@ -78,7 +80,7 @@ public sealed class PointerRaycastController : MonoBehaviour
     {
         _ray = new Ray(_origin.position, _origin.forward);
 
-        if (EventSystem.current.IsPointerOverGameObject())
+        if (ShouldProcessGraphicRaycast && EventSystem.current.IsPointerOverGameObject())
         {
             ProcessGraphicRaycast();
         }

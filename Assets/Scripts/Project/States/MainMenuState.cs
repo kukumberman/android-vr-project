@@ -69,26 +69,42 @@ namespace Project.States
         [Inject]
         private HudManager _hudManager;
 
+        [Inject("HudManager_WorldCanvas")]
+        private HudManager _hudManagerWorldCanvas;
+
         [Inject]
         private LevelController _levelController;
 
+        [Inject]
+        private CardboardStartup _cardboardManager;
+
+        private HudManager _activeHudManager;
+
         private MainMenuHudMediator _menuHud;
+
+        private bool _isVrActive;
 
         public override void Initialize()
         {
-            _menuHud = _hudManager.ShowAdditional<MainMenuHudMediator>();
-            _menuHud.OnClickNetworkHost += MenuHud_OnClickNetworkHost;
-            _menuHud.OnClickNetworkClient += MenuHud_OnClickNetworkClient;
+            _isVrActive = _cardboardManager.IsVrActive();
+
+            SelectHudManager();
+
+            _cardboardManager.OnModeChanged += CardboardManager_OnModeChanged;
 
             _levelController.ToggleMenuCamera(true);
+
+            _menuHud = _activeHudManager.ShowAdditional<MainMenuHudMediator>();
+            SubscribeToMenuHud();
         }
 
         public override void Dispose()
         {
-            _menuHud.OnClickNetworkHost -= MenuHud_OnClickNetworkHost;
-            _menuHud.OnClickNetworkClient -= MenuHud_OnClickNetworkClient;
+            _cardboardManager.OnModeChanged -= CardboardManager_OnModeChanged;
+
+            UnsubscribeFromMenuHud();
             _menuHud = null;
-            _hudManager.HideAdditional<MainMenuHudMediator>();
+            _activeHudManager.HideAdditional<MainMenuHudMediator>();
         }
 
         private void MenuHud_OnClickNetworkHost()
@@ -99,6 +115,44 @@ namespace Project.States
         private void MenuHud_OnClickNetworkClient()
         {
             _gameStateManager.SwitchToState(new NetworkClientState());
+        }
+
+        private void CardboardManager_OnModeChanged(bool isVrActive)
+        {
+            _isVrActive = isVrActive;
+
+            if (_menuHud != null)
+            {
+                UnsubscribeFromMenuHud();
+            }
+
+            if (_activeHudManager.IsShowed<MainMenuHudMediator>())
+            {
+                _activeHudManager.HideAdditional<MainMenuHudMediator>();
+            }
+
+            SelectHudManager();
+
+            _menuHud = _activeHudManager.ShowAdditional<MainMenuHudMediator>();
+
+            SubscribeToMenuHud();
+        }
+
+        private void SubscribeToMenuHud()
+        {
+            _menuHud.OnClickNetworkHost += MenuHud_OnClickNetworkHost;
+            _menuHud.OnClickNetworkClient += MenuHud_OnClickNetworkClient;
+        }
+
+        private void UnsubscribeFromMenuHud()
+        {
+            _menuHud.OnClickNetworkHost -= MenuHud_OnClickNetworkHost;
+            _menuHud.OnClickNetworkClient -= MenuHud_OnClickNetworkClient;
+        }
+
+        private void SelectHudManager()
+        {
+            _activeHudManager = _isVrActive ? _hudManagerWorldCanvas : _hudManager;
         }
     }
 }

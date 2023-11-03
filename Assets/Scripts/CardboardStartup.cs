@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.XR.Management;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using Google.XR.Cardboard;
@@ -7,6 +9,10 @@ using Google.XR.Cardboard;
 
 public sealed class CardboardStartup : MonoBehaviour
 {
+    public UnityEvent<bool> EventOnModeChanged;
+
+    public event Action<bool> OnModeChanged;
+
     [SerializeField]
     private Camera _camera;
 
@@ -28,6 +34,8 @@ public sealed class CardboardStartup : MonoBehaviour
             Api.ScanDeviceParams();
         }
 #endif
+
+        DispatchChangedEvent();
     }
 
     private void Update()
@@ -83,12 +91,22 @@ public sealed class CardboardStartup : MonoBehaviour
 #endif
     }
 
-    private bool IsAndroidRuntime()
+    public bool IsAndroidRuntime()
     {
         return !Application.isEditor && Application.platform == RuntimePlatform.Android;
     }
 
-    private void ToggleMode()
+    public bool IsVrActive()
+    {
+        if (IsAndroidRuntime())
+        {
+            return XRGeneralSettings.Instance.Manager.isInitializationComplete;
+        }
+
+        return false;
+    }
+
+    public void ToggleMode()
     {
         if (XRGeneralSettings.Instance.Manager.isInitializationComplete)
         {
@@ -98,12 +116,12 @@ public sealed class CardboardStartup : MonoBehaviour
         {
             if (!_isBusy)
             {
-                StartCoroutine(StartXR());
+                StartXR();
             }
         }
     }
 
-    private IEnumerator StartXR()
+    private IEnumerator StartXrCoroutine()
     {
         _isBusy = true;
 
@@ -121,6 +139,8 @@ public sealed class CardboardStartup : MonoBehaviour
             Debug.Log("Starting XR...");
             XRGeneralSettings.Instance.Manager.StartSubsystems();
             Debug.Log("XR started.");
+
+            DispatchChangedEvent();
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -133,7 +153,12 @@ public sealed class CardboardStartup : MonoBehaviour
         _isBusy = false;
     }
 
-    private void StopXR()
+    public void StartXR()
+    {
+        StartCoroutine(StartXrCoroutine());
+    }
+
+    public void StopXR()
     {
         Debug.Log("Stopping XR...");
         XRGeneralSettings.Instance.Manager.StopSubsystems();
@@ -145,5 +170,28 @@ public sealed class CardboardStartup : MonoBehaviour
 
         _camera.ResetAspect();
         _camera.fieldOfView = _defaultFieldOfView;
+
+        DispatchChangedEvent();
+    }
+
+    private void DispatchChangedEvent()
+    {
+        var active = IsVrActive();
+        EventOnModeChanged.Invoke(active);
+        OnModeChanged?.Invoke(active);
+    }
+
+    [ContextMenu(nameof(EditorEnterVr))]
+    private void EditorEnterVr()
+    {
+        EventOnModeChanged.Invoke(true);
+        OnModeChanged?.Invoke(true);
+    }
+
+    [ContextMenu(nameof(EditorExirVr))]
+    private void EditorExirVr()
+    {
+        EventOnModeChanged.Invoke(false);
+        OnModeChanged?.Invoke(false);
     }
 }

@@ -25,8 +25,13 @@ public sealed class GazeInput : BaseInput
         return false;
     }
 
-    protected override void Start()
+    protected override void OnEnable()
     {
         GetComponent<StandaloneInputModule>().inputOverride = this;
+    }
+
+    protected override void OnDisable()
+    {
+        GetComponent<StandaloneInputModule>().inputOverride = null;
     }
 }

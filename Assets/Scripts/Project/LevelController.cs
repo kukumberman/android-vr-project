@@ -20,6 +20,9 @@ public class LevelController : MonoBehaviour
 
     public void LoadScene()
     {
+        //NetworkManager.Singleton.OnClientConnectedCallback += Singleton_OnClientConnectedCallback;
+        NetworkManager.Singleton.OnClientDisconnectCallback += Singleton_OnClientDisconnectCallback;
+
         NetworkManager.Singleton.SceneManager.OnLoadComplete -= SceneManager_OnLoadComplete;
         NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
 
@@ -28,6 +31,9 @@ public class LevelController : MonoBehaviour
 
     public void UnloadScene()
     {
+        //NetworkManager.Singleton.OnClientConnectedCallback -= Singleton_OnClientConnectedCallback;
+        NetworkManager.Singleton.OnClientDisconnectCallback -= Singleton_OnClientDisconnectCallback;
+
         _locationView = null;
         var scene = SceneManager.GetSceneByName(kTempSceneName);
         SceneManager.UnloadSceneAsync(scene);
@@ -69,6 +75,38 @@ public class LevelController : MonoBehaviour
             }
 
             SpawnPlayer(clientId);
+        }
+    }
+
+    private void Singleton_OnClientConnectedCallback(ulong client)
+    {
+        if (!NetworkManager.Singleton.IsServer)
+        {
+            return;
+        }
+
+        // on host: is not called for host with current control flow
+
+        if (NetworkManager.Singleton.ConnectedClients.Count == 1)
+        {
+            _locationView.SpawnDynamicPickableItems(_itemCollection);
+        }
+    }
+
+    private void Singleton_OnClientDisconnectCallback(ulong client)
+    {
+        if (!NetworkManager.Singleton.IsServer)
+        {
+            return;
+        }
+
+        // Dima: cleanup on dedicated server
+        // https://forum.unity.com/threads/connectedclients-count-doesnt-updated-after-onclientdisconnectcallback.1414095/
+        // https://issuetracker.unity3d.com/issues/netcode-netcode-not-calling-the-method-when-closing-built-client
+
+        if (NetworkManager.Singleton.ConnectedClientsIds.Count == 1)
+        {
+            _locationView.CleanUpNetworkRuntimeItems();
         }
     }
 

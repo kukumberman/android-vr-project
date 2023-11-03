@@ -5,8 +5,27 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [SerializeField]
     private Transform _headLookAtPoint;
 
-    public void HeadLookAt(Vector3 position)
+    [SerializeField]
+    private Transform _body;
+
+    [SerializeField]
+    [Range(0, 1)]
+    private float _smoothFactor01;
+
+    public void HeadLookAtOvertime(Vector3 position)
     {
-        _headLookAtPoint.position = position;
+        var smoothPosition = Vector3.Lerp(
+            _headLookAtPoint.position,
+            position,
+            _smoothFactor01 * 50 * Time.deltaTime
+        );
+        _headLookAtPoint.position = smoothPosition;
+    }
+
+    public void RotateBodyOvertime(float yaw)
+    {
+        var angles = _body.localEulerAngles;
+        angles.y = Mathf.LerpAngle(angles.y, yaw, _smoothFactor01 * 50 * Time.deltaTime);
+        _body.transform.localEulerAngles = angles;
     }
 }

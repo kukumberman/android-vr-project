@@ -48,11 +48,8 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         }
         else
         {
-            var angles = _remoteContent.transform.localEulerAngles;
-            angles.y = _bodyYawAngle.Value;
-            _remoteContent.transform.localEulerAngles = angles;
-
-            _thirdPersonController.HeadLookAt(_positionLookAt.Value);
+            _thirdPersonController.RotateBodyOvertime(_bodyYawAngle.Value);
+            _thirdPersonController.HeadLookAtOvertime(_positionLookAt.Value);
         }
     }
 

@@ -4200,6 +4200,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _headLookAtPoint: {fileID: 5098717947639279234}
+  _body: {fileID: 6539065519931543664}
+  _smoothFactor01: 0.2
 --- !u!1 &7993295799286545988
 GameObject:
   m_ObjectHideFlags: 0

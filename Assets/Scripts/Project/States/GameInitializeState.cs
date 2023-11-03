@@ -3,6 +3,8 @@ using Game.States;
 using Injection;
 using Project.Enums;
 using UnityEngine;
+using Unity.Services.Core;
+using Unity.Services.Authentication;
 #if UNITY_EDITOR
 using Unity.Multiplayer.Playmode;
 #endif
@@ -23,10 +25,20 @@ namespace Project.States
         [Inject]
         private WorldCanvasHudFactory _hudFactory;
 
-        public override void Initialize()
+        public override async void Initialize()
         {
             _context.InstallByName("HudManager_WorldCanvas", new HudManager(_hudFactory));
             _context.ApplyInstall();
+
+            if (UnityServices.State == ServicesInitializationState.Uninitialized)
+            {
+                await UnityServices.InitializeAsync();
+            }
+
+            if (!AuthenticationService.Instance.IsSignedIn)
+            {
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
 
 #if UNITY_EDITOR
             if (_game.UseFastModeEnter && FastPlaymodeEnter())

@@ -78,6 +78,9 @@ namespace Project.States
         [Inject]
         private CardboardStartup _cardboardManager;
 
+        [Inject]
+        private NetworkRelayManager _relayManager;
+
         private HudManager _activeHudManager;
 
         private MainMenuHudMediator _menuHud;
@@ -107,14 +110,28 @@ namespace Project.States
             _activeHudManager.HideAdditional<MainMenuHudMediator>();
         }
 
-        private void MenuHud_OnClickNetworkHost()
+        private async void MenuHud_OnClickNetworkServer()
         {
-            _gameStateManager.SwitchToState(new NetworkHostState());
+            if (await _relayManager.CreateAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkServerState());
+            }
         }
 
-        private void MenuHud_OnClickNetworkClient()
+        private async void MenuHud_OnClickNetworkHost()
         {
-            _gameStateManager.SwitchToState(new NetworkClientState());
+            if (await _relayManager.CreateAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkHostState());
+            }
+        }
+
+        private async void MenuHud_OnClickNetworkClient()
+        {
+            if (await _relayManager.JoinAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkClientState());
+            }
         }
 
         private void CardboardManager_OnModeChanged(bool isVrActive)
@@ -140,12 +157,14 @@ namespace Project.States
 
         private void SubscribeToMenuHud()
         {
+            _menuHud.OnClickNetworkServer += MenuHud_OnClickNetworkServer;
             _menuHud.OnClickNetworkHost += MenuHud_OnClickNetworkHost;
             _menuHud.OnClickNetworkClient += MenuHud_OnClickNetworkClient;
         }
 
         private void UnsubscribeFromMenuHud()
         {
+            _menuHud.OnClickNetworkServer -= MenuHud_OnClickNetworkServer;
             _menuHud.OnClickNetworkHost -= MenuHud_OnClickNetworkHost;
             _menuHud.OnClickNetworkClient -= MenuHud_OnClickNetworkClient;
         }

@@ -27,7 +27,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     {
         if (_isInventoryOpen)
         {
-            if (_player.PitchAngle < 0)
+            if (_player.HeadPitchAngle < 0)
             {
                 CloseInventory();
             }

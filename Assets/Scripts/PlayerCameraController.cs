@@ -16,6 +16,8 @@ public class PlayerCameraController : MonoBehaviour
     private Vector3 _eulerAngles;
     private Vector3 _headVrAnglesOffset;
 
+    public Vector3 Origin => _xrDevice.transform.position;
+
     public Vector3 Forward => _xrDevice.forward;
 
     public float PitchAngle => _eulerAngles.x;

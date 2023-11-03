@@ -10,13 +10,22 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     private PlayerController _localPlayerController;
 
     [SerializeField]
+    private ThirdPersonPlayerController _thirdPersonController;
+
+    [SerializeField]
     private GameObject _localContent;
 
     [SerializeField]
     private GameObject _remoteContent;
 
-    private NetworkVariable<float> _yawAngle = new NetworkVariable<float>(
+    private NetworkVariable<float> _bodyYawAngle = new NetworkVariable<float>(
         0,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+    );
+
+    private NetworkVariable<Vector3> _positionLookAt = new NetworkVariable<Vector3>(
+        Vector3.zero,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
     );
@@ -34,13 +43,16 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         {
             _localPlayerController.ProcessUpdate();
 
-            _yawAngle.Value = _localPlayerController.YawAngle;
+            _bodyYawAngle.Value = _localPlayerController.BodyYawAngle;
+            _positionLookAt.Value = _localPlayerController.PositionLookAt;
         }
         else
         {
             var angles = _remoteContent.transform.localEulerAngles;
-            angles.y = _yawAngle.Value;
+            angles.y = _bodyYawAngle.Value;
             _remoteContent.transform.localEulerAngles = angles;
+
+            _thirdPersonController.HeadLookAt(_positionLookAt.Value);
         }
     }
 

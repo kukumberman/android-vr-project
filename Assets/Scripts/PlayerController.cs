@@ -57,9 +57,13 @@ public class PlayerController : MonoBehaviour
         set => _currentState = value;
     }
 
-    public float PitchAngle => _cameraController.PitchAngle;
+    public float HeadPitchAngle => _cameraController.PitchAngle;
 
-    public float YawAngle => _cameraController.YawAngle;
+    public float HeadYawAngle => _cameraController.YawAngle;
+
+    public float BodyYawAngle => _currentBodyAngle;
+
+    public Vector3 PositionLookAt => _cameraController.Origin + _cameraController.Forward * 5;
 
     private void Start()
     {
@@ -102,6 +106,8 @@ public class PlayerController : MonoBehaviour
         UnityEditor.Handles.color = color;
         UnityEditor.Handles.DrawSolidArc(origin, Vector3.up, pointFrom, _headMaxAngle, 2);
 #endif
+
+        Gizmos.DrawWireSphere(PositionLookAt, 0.5f);
     }
 
     public void ProcessUpdate()

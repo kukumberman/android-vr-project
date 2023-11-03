@@ -65,6 +65,7 @@ namespace Project.States
             }
         }
 
+#if UNITY_EDITOR
         private bool FastPlaymodeEnter()
         {
             var mppmTag = CurrentPlayer.Tag;
@@ -89,5 +90,6 @@ namespace Project.States
 
             return false;
         }
+#endif
     }
 }

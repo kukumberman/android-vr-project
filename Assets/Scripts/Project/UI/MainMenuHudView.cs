@@ -8,44 +8,63 @@ namespace Project.UI
 {
     public class MainMenuHudView : BaseHud
     {
-        public event Action OnPlayButtonClicked;
+        public event Action OnNetworkHostButtonClicked;
+        public event Action OnNetworkClientButtonClicked;
 
         [SerializeField]
-        private Button _btnPlay;
+        private Button _btnNetworkHost;
+
+        [SerializeField]
+        private Button _btnNetworkClient;
 
         protected override void OnEnable()
         {
-            _btnPlay.onClick.AddListener(ButtonMenuClickHandler);
+            _btnNetworkHost.onClick.AddListener(ButtonNetworkHostClickHandler);
+            _btnNetworkClient.onClick.AddListener(ButtonNetworkClientClickHandler);
         }
 
         protected override void OnDisable()
         {
-            _btnPlay.onClick.RemoveListener(ButtonMenuClickHandler);
+            _btnNetworkHost.onClick.RemoveListener(ButtonNetworkHostClickHandler);
+            _btnNetworkClient.onClick.RemoveListener(ButtonNetworkClientClickHandler);
         }
 
-        private void ButtonMenuClickHandler()
+        private void ButtonNetworkHostClickHandler()
         {
-            OnPlayButtonClicked.SafeInvoke();
+            OnNetworkHostButtonClicked.SafeInvoke();
+        }
+
+        private void ButtonNetworkClientClickHandler()
+        {
+            OnNetworkClientButtonClicked.SafeInvoke();
         }
     }
 
     public sealed class MainMenuHudMediator : Mediator<MainMenuHudView>
     {
-        public event Action OnPlay;
+        public event Action OnClickNetworkHost;
+        public event Action OnClickNetworkClient;
 
         protected override void Show()
         {
-            _view.OnPlayButtonClicked += View_OnPlayButtonClicked;
+            _view.OnNetworkHostButtonClicked += View_OnNetworkHostButtonClicked;
+            _view.OnNetworkClientButtonClicked += View_OnNetworkClientButtonClicked;
         }
 
         protected override void Hide()
         {
-            _view.OnPlayButtonClicked -= View_OnPlayButtonClicked;
+            _view.OnNetworkHostButtonClicked -= View_OnNetworkHostButtonClicked;
+            _view.OnNetworkClientButtonClicked -= View_OnNetworkClientButtonClicked;
         }
 
-        private void View_OnPlayButtonClicked()
+        private void View_OnNetworkHostButtonClicked()
         {
-            OnPlay.SafeInvoke();
+            OnClickNetworkHost.SafeInvoke();
+        }
+
+        private void View_OnNetworkClientButtonClicked()
+        {
+            OnClickNetworkClient.SafeInvoke();
         }
     }
 }

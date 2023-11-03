@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerCameraController : MonoBehaviour
@@ -39,13 +37,13 @@ public class PlayerCameraController : MonoBehaviour
             ProcessStandaloneInput();
         }
 
-        if (Application.isEditor)
+        if (!Application.isEditor && Application.platform == RuntimePlatform.Android)
         {
-            _xrDevice.rotation = Quaternion.Euler(_eulerAngles);
+            EulerAnglesFromXrDevice();
         }
         else
         {
-            EulerAnglesFromXrDevice();
+            _xrDevice.rotation = Quaternion.Euler(_eulerAngles);
         }
     }
 

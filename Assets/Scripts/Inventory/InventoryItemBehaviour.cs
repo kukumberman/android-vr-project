@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 public sealed class InventoryItemBehaviour : MonoBehaviour

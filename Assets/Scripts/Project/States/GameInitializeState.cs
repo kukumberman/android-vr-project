@@ -3,6 +3,9 @@ using Game.States;
 using Injection;
 using Project.Enums;
 using UnityEngine;
+#if UNITY_EDITOR
+using Unity.Multiplayer.Playmode;
+#endif
 
 namespace Project.States
 {
@@ -25,6 +28,12 @@ namespace Project.States
             _context.Install(new HudManager(_hudFactory));
             _context.ApplyInstall();
 
+#if UNITY_EDITOR
+            if (_game.UseFastModeEnter && FastPlaymodeEnter())
+            {
+                return;
+            }
+#endif
             var nextState = GetNextState();
             _gameStateManager.SwitchToState(nextState);
         }
@@ -42,14 +51,43 @@ namespace Project.States
             {
                 case EStateType.MainMenu:
                     return new MainMenuState();
-                case EStateType.Gameplay:
-                    return new GameplayState();
+                case EStateType.NetworkClient:
+                    return new NetworkClientState();
+                case EStateType.NetworkHost:
+                    return new NetworkHostState();
+                case EStateType.NetworkServer:
+                    return new NetworkServerState();
                 default:
                     Debug.LogWarning(
                         $"Initial swith for state [{_game.InitialState}] is not implemened"
                     );
                     return new MainMenuState();
             }
+        }
+
+        private bool FastPlaymodeEnter()
+        {
+            var mppmTag = CurrentPlayer.Tag;
+            if (mppmTag.Contains("Server"))
+            {
+                _gameStateManager.SwitchToState(new NetworkServerState());
+
+                return true;
+            }
+            else if (mppmTag.Contains("Host"))
+            {
+                _gameStateManager.SwitchToState(new NetworkHostState());
+
+                return true;
+            }
+            else if (mppmTag.Contains("Client"))
+            {
+                _gameStateManager.SwitchToState(new NetworkClientState());
+
+                return true;
+            }
+
+            return false;
         }
     }
 }

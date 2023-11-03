@@ -10,6 +10,21 @@ public sealed class GazeInput : BaseInput
 
     public override int touchCount => 0;
 
+    public override bool GetMouseButtonDown(int button)
+    {
+        return false;
+    }
+
+    public override bool GetMouseButton(int button)
+    {
+        return false;
+    }
+
+    public override bool GetMouseButtonUp(int button)
+    {
+        return false;
+    }
+
     protected override void Start()
     {
         GetComponent<StandaloneInputModule>().inputOverride = this;

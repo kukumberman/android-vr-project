@@ -1,10 +1,16 @@
 using System;
 using UnityEngine;
 
+public enum ButtonInteractionType
+{
+    Inventory,
+    Movement,
+    Shutdown,
+}
+
 public class PlayerInteractionBehaviour : MonoBehaviour
 {
-    public event Action OnMenuAction;
-    public event Action OnMovementAction;
+    public event Action<ButtonInteractionType> OnButtonInteracted;
 
     [SerializeField]
     private PlayerController _player;
@@ -28,23 +34,20 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         }
     }
 
-    public void ShowButtons(bool active)
-    {
-        _buttons.SetActive(active);
-    }
-
     public void ButtonMovementAction()
     {
-        OnMovementAction.SafeInvoke();
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Movement);
     }
 
-    public void ButtonMenuAction()
+    public void ButtonShutdownAction()
     {
-        OnMenuAction.SafeInvoke();
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Shutdown);
     }
 
-    public void ButtonBackpackOpenAction()
+    public void ButtonInventoryAction()
     {
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Inventory);
+
         _buttons.SetActive(false);
         _backpackAnimator.SetTrigger("Open Trigger");
         _isInventoryOpen = true;

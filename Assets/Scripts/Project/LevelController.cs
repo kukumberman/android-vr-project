@@ -1,78 +1,88 @@
-using System;
-using System.Collections;
+using Injection;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class LevelController : MonoBehaviour
 {
-    public event Action OnLevelLoaded;
-
-    private const int kTempSceneIndex = 1;
-
-    [SerializeField]
-    private PlayerController _playerPrefab;
+    private const string kTempSceneName = "Scene Level 1";
 
     [SerializeField]
     private PlayerCameraController _menuCameraController;
 
-    private Coroutine _coroutine;
+    [SerializeField]
+    private GameObject _playerPrefab;
 
-    private Scene _loadedScene;
+    [Inject]
+    private InventoryItemCollectionScriptableObject _itemCollection;
+
+    private LocationLevelView _locationView;
 
     public void LoadScene()
     {
-        SceneManager.sceneLoaded += SceneManager_sceneLoaded;
+        NetworkManager.Singleton.SceneManager.OnLoadComplete -= SceneManager_OnLoadComplete;
+        NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
 
-        _coroutine = StartCoroutine(MyCoroutine());
+        NetworkManager.Singleton.SceneManager.LoadScene(kTempSceneName, LoadSceneMode.Additive);
     }
 
     public void UnloadScene()
     {
-        SceneManager.sceneLoaded -= SceneManager_sceneLoaded;
-
-        if (_coroutine != null)
-        {
-            StopCoroutine(_coroutine);
-            _coroutine = null;
-        }
-
-        if (_loadedScene.IsValid())
-        {
-            SceneManager.UnloadSceneAsync(_loadedScene, UnloadSceneOptions.None);
-        }
-    }
-
-    public PlayerController SpawnLocalPlayer()
-    {
-        var player = Instantiate(_playerPrefab);
-
-        var locationView = FindFirstObjectByType<LocationLevelView>();
-        player.PlaceAtPoint(locationView.SpawnPoints[0]);
-
-        return player;
-    }
-
-    public void DestroyLocalPlayer(PlayerController player)
-    {
-        Destroy(player.gameObject);
+        _locationView = null;
+        var scene = SceneManager.GetSceneByName(kTempSceneName);
+        SceneManager.UnloadSceneAsync(scene);
     }
 
     public void ToggleMenuCamera(bool active)
     {
         _menuCameraController.ResetEulerAngles();
-
         _menuCameraController.gameObject.SetActive(active);
     }
 
-    private IEnumerator MyCoroutine()
+    private void SceneManager_OnLoadComplete(
+        ulong clientId,
+        string sceneName,
+        LoadSceneMode loadSceneMode
+    )
     {
-        var operation = SceneManager.LoadSceneAsync(kTempSceneIndex, LoadSceneMode.Additive);
-        yield return operation;
-        OnLevelLoaded.SafeInvoke();
+        if (loadSceneMode != LoadSceneMode.Additive)
+        {
+            // Dima: OnLoadComplete called twice per client with different "loadSceneMode" param
+            return;
+        }
+
+        if (NetworkManager.Singleton.IsServer)
+        {
+            if (clientId == 0)
+            {
+                _locationView = FindFirstObjectByType<LocationLevelView>();
+
+                _itemCollection.Setup();
+
+                _locationView.SpawnDynamicPickableItems(_itemCollection);
+
+                // Dima: skip spawn on dedicated server
+                if (!NetworkManager.Singleton.IsHost)
+                {
+                    return;
+                }
+            }
+
+            SpawnPlayer(clientId);
+        }
     }
 
-    private void SceneManager_sceneLoaded(Scene scene, LoadSceneMode mode)
+    private void SpawnPlayer(ulong clientId)
     {
-        _loadedScene = scene;
+        var playerGameObject = Instantiate(_playerPrefab);
+
+        var pointIndex = (int)clientId % _locationView.SpawnPoints.Length;
+        var point = _locationView.SpawnPoints[pointIndex];
+        playerGameObject.transform.position = point.position;
+
+        // Dima: todo - apply rotation
+
+        var networkObject = playerGameObject.GetComponent<NetworkObject>();
+        networkObject.SpawnWithOwnership(clientId, true);
     }
 }

@@ -14,11 +14,10 @@ public class PlayerController : MonoBehaviour
         MovingForward,
     }
 
-    [SerializeField]
-    private InputType _inputType;
+    public bool AutoUpdate;
 
     [SerializeField]
-    private Transform _origin;
+    private InputType _inputType;
 
     [SerializeField]
     private Transform _body;
@@ -60,6 +59,8 @@ public class PlayerController : MonoBehaviour
 
     public float PitchAngle => _cameraController.PitchAngle;
 
+    public float YawAngle => _cameraController.YawAngle;
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Confined;
@@ -69,31 +70,14 @@ public class PlayerController : MonoBehaviour
         {
             _inputType = InputType.AndroidVR;
         }
-
-        _origin.eulerAngles = Vector3.zero;
     }
 
     private void Update()
     {
-        ProcessMovementInput();
-
-        if (_currentState == PlayerState.MovingForward)
+        if (AutoUpdate)
         {
-            _relativeMoveDirection.x = 0;
-            _relativeMoveDirection.y = 1;
-
-            ProcessFreeLookRotation();
+            ProcessUpdate();
         }
-        else if (_currentState == PlayerState.Idle)
-        {
-            _relativeMoveDirection.x = _moveInput.x;
-            _relativeMoveDirection.y = _moveInput.y;
-
-            ProcessClampedRotation();
-        }
-
-        ProcessTranslation();
-        ProcessBodyRotation();
     }
 
     private void OnDrawGizmos()
@@ -120,7 +104,32 @@ public class PlayerController : MonoBehaviour
 #endif
     }
 
-    public void ProcessTranslation()
+    public void ProcessUpdate()
+    {
+        ProcessMovementInput();
+
+        if (_currentState == PlayerState.MovingForward)
+        {
+            _relativeMoveDirection.x = 0;
+            _relativeMoveDirection.y = 1;
+
+            ProcessFreeLookRotation();
+        }
+        else if (_currentState == PlayerState.Idle)
+        {
+            _relativeMoveDirection.x = _moveInput.x;
+            _relativeMoveDirection.y = _moveInput.y;
+
+            ProcessClampedRotation();
+        }
+
+        ProcessTranslation();
+        ProcessBodyRotation();
+
+        _cameraController.ProcessUpdate();
+    }
+
+    private void ProcessTranslation()
     {
         _translation =
             _relativeMoveDirection.x * _body.right + _relativeMoveDirection.y * _body.forward;

@@ -11,8 +11,13 @@ namespace Project
         [SerializeField]
         private EStateType _initialState;
 
+        [SerializeField]
+        private bool _useFastModeEnter;
+
         public bool OverrideInitialState => Application.isEditor ? _overrideInitialState : false;
 
         public EStateType InitialState => _initialState;
+
+        public bool UseFastModeEnter => Application.isEditor ? _useFastModeEnter : false;
     }
 }

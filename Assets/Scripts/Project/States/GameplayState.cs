@@ -1,86 +1,96 @@
 using Game.States;
 using Injection;
+using Unity.Netcode;
 
 namespace Project.States
 {
     public sealed class GameplayState : GameState
     {
         [Inject]
-        private GameStateManager _gameStateManager;
+        private LevelController _level;
 
         [Inject]
-        private LevelController _level;
+        private NetworkShutdownManager _shutdownManager;
+
+        [Inject]
+        private NetworkInventoryManager _inventoryManager;
 
         [Inject]
         private PointerRaycastController _pointerRaycaster;
 
-        private PlayerController _playerController;
-        private PlayerInteractionBehaviour _playerInteraction;
-        private InventoryView _inventoryView;
-
-        private Inventory _inventory;
+        private NetworkPlayerController _localPlayer;
 
         public override void Initialize()
         {
-            _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
+            _level.ToggleMenuCamera(false);
 
-            _level.OnLevelLoaded += Level_OnLevelLoaded;
-            _level.LoadScene();
+            NetworkPlayerController.OnLocalPlayerSpawned +=
+                NetworkPlayerController_OnLocalPlayerSpawned;
+
+            if (NetworkManager.Singleton.IsServer)
+            {
+                _level.LoadScene();
+            }
         }
 
         public override void Dispose()
         {
-            _level.ToggleMenuCamera(true);
+            NetworkPlayerController.OnLocalPlayerSpawned -=
+                NetworkPlayerController_OnLocalPlayerSpawned;
 
-            _level.OnLevelLoaded -= Level_OnLevelLoaded;
-            _level.UnloadScene();
+            if (_localPlayer != null)
+            {
+                UnsubscribeFromLocalPlayerEvents();
+            }
+        }
 
-            _playerInteraction.ShowButtons(false);
-            _playerInteraction.OnMenuAction -= PlayerInteraction_OnMenuAction;
-            _playerInteraction.OnMovementAction -= PlayerInteraction_OnMovementAction;
+        private void SubscribeToLocalPlayerEvents()
+        {
+            _localPlayer.Controller.GetComponent<PlayerInteractionBehaviour>().OnButtonInteracted +=
+                GameplayState_OnButtonInteracted;
 
-            _inventory.OnInventoryChanged -= Inventory_OnInventoryChanged;
+            _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
+        }
 
-            _inventoryView.Clear();
-
-            _level.DestroyLocalPlayer(_playerController);
+        private void UnsubscribeFromLocalPlayerEvents()
+        {
+            _localPlayer.Controller.GetComponent<PlayerInteractionBehaviour>().OnButtonInteracted -=
+                GameplayState_OnButtonInteracted;
 
             _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
         }
 
-        private void Level_OnLevelLoaded()
+        private void NetworkPlayerController_OnLocalPlayerSpawned(
+            NetworkPlayerController localPlayer
+        )
         {
-            _playerController = _level.SpawnLocalPlayer();
-            _level.ToggleMenuCamera(false);
+            _localPlayer = localPlayer;
 
-            _playerInteraction = _playerController.GetComponent<PlayerInteractionBehaviour>();
-            _inventoryView = _playerController.GetComponent<InventoryView>();
-
-            _inventoryView.Setup(_inventoryView.SlotsCount);
-            _inventory = new Inventory(_inventoryView.SlotsCount);
-
-            _playerInteraction.ShowButtons(true);
-            _playerInteraction.OnMenuAction += PlayerInteraction_OnMenuAction;
-            _playerInteraction.OnMovementAction += PlayerInteraction_OnMovementAction;
-
-            _inventory.OnInventoryChanged += Inventory_OnInventoryChanged;
+            SubscribeToLocalPlayerEvents();
         }
 
-        private void PlayerInteraction_OnMovementAction()
+        private void GameplayState_OnButtonInteracted(ButtonInteractionType interactionType)
         {
-            if (_playerController.CurrentState == PlayerController.PlayerState.MovingForward)
+            if (interactionType == ButtonInteractionType.Movement)
             {
-                _playerController.CurrentState = PlayerController.PlayerState.Idle;
+                if (
+                    _localPlayer.Controller.CurrentState
+                    == PlayerController.PlayerState.MovingForward
+                )
+                {
+                    _localPlayer.Controller.CurrentState = PlayerController.PlayerState.Idle;
+                }
+                else
+                {
+                    _localPlayer.Controller.CurrentState = PlayerController
+                        .PlayerState
+                        .MovingForward;
+                }
             }
-            else
+            else if (interactionType == ButtonInteractionType.Shutdown)
             {
-                _playerController.CurrentState = PlayerController.PlayerState.MovingForward;
+                _shutdownManager.GoToMenu();
             }
-        }
-
-        private void PlayerInteraction_OnMenuAction()
-        {
-            _gameStateManager.SwitchToState(new MainMenuState());
         }
 
         private void PointerRaycaster_OnPointerDoneEvent()
@@ -91,25 +101,9 @@ namespace Project.States
                 )
             )
             {
-                if (inventoryItem.FixMe_InsideInventory)
-                {
-                    _inventory.RemoveAt(inventoryItem.FixMe_SlotIndex);
-
-                    UnityEngine.Object.Destroy(_pointerRaycaster.GazedAtObject);
-                }
-                else
-                {
-                    if (_inventory.Add(inventoryItem.ItemType))
-                    {
-                        UnityEngine.Object.Destroy(_pointerRaycaster.GazedAtObject);
-                    }
-                }
+                var networkObject = inventoryItem.GetComponent<NetworkObject>();
+                _inventoryManager.TryPickupItemServerRpc(networkObject);
             }
-        }
-
-        private void Inventory_OnInventoryChanged()
-        {
-            _inventoryView.UpdateVisual(_inventory.Items);
         }
     }
 }

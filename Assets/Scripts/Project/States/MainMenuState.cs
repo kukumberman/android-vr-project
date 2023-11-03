@@ -64,6 +64,9 @@ namespace Project.States
     public sealed class MainMenuState : GameState
     {
         [Inject]
+        private ProjectStartBehaviour _game;
+
+        [Inject]
         private GameStateManager _gameStateManager;
 
         [Inject]
@@ -112,7 +115,11 @@ namespace Project.States
 
         private async void MenuHud_OnClickNetworkServer()
         {
-            if (await _relayManager.CreateAllocationAsync())
+            if (_game.UseRelayService && await _relayManager.CreateAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkServerState());
+            }
+            else
             {
                 _gameStateManager.SwitchToState(new NetworkServerState());
             }
@@ -120,7 +127,11 @@ namespace Project.States
 
         private async void MenuHud_OnClickNetworkHost()
         {
-            if (await _relayManager.CreateAllocationAsync())
+            if (_game.UseRelayService && await _relayManager.CreateAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkHostState());
+            }
+            else
             {
                 _gameStateManager.SwitchToState(new NetworkHostState());
             }
@@ -128,7 +139,11 @@ namespace Project.States
 
         private async void MenuHud_OnClickNetworkClient()
         {
-            if (await _relayManager.JoinAllocationAsync())
+            if (_game.UseRelayService && await _relayManager.JoinAllocationAsync())
+            {
+                _gameStateManager.SwitchToState(new NetworkClientState());
+            }
+            else
             {
                 _gameStateManager.SwitchToState(new NetworkClientState());
             }

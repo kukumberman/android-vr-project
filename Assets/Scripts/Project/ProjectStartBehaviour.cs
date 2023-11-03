@@ -14,10 +14,15 @@ namespace Project
         [SerializeField]
         private bool _useFastModeEnter;
 
+        [SerializeField]
+        private bool _useRelayService;
+
         public bool OverrideInitialState => Application.isEditor ? _overrideInitialState : false;
 
         public EStateType InitialState => _initialState;
 
         public bool UseFastModeEnter => Application.isEditor ? _useFastModeEnter : false;
+
+        public bool UseRelayService => _useRelayService;
     }
 }

@@ -494,6 +494,7 @@ MonoBehaviour:
   _overrideInitialState: 1
   _initialState: 0
   _useFastModeEnter: 0
+  _useRelayService: 1
 --- !u!114 &821239703
 MonoBehaviour:
   m_ObjectHideFlags: 0

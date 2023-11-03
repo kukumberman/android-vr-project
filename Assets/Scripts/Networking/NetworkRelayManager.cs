@@ -40,7 +40,8 @@ public sealed class NetworkRelayManager : MonoBehaviour
             _allocation = await RelayService.Instance.CreateAllocationAsync(_maxConnections);
             _joinCode = await RelayService.Instance.GetJoinCodeAsync(_allocation.AllocationId);
 
-            Debug.Log(_joinCode);
+            // Dima: write to clipboard
+            GUIUtility.systemCopyBuffer = _joinCode;
 
             var relayServerData = new RelayServerData(_allocation, "dtls");
             _unityTransport.SetRelayServerData(relayServerData);

@@ -74,4 +74,9 @@ public sealed class NetworkRelayManager : MonoBehaviour
             return false;
         }
     }
+
+    public void SetOfflineConnectionData()
+    {
+        _unityTransport.SetConnectionData("127.0.0.1", 7777);
+    }
 }

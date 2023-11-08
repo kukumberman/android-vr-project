@@ -149,6 +149,12 @@ namespace Project.States
             }
         }
 
+        private void MenuHud_OnClickPlayOffline()
+        {
+            _relayManager.SetOfflineConnectionData();
+            _gameStateManager.SwitchToState(new NetworkHostState());
+        }
+
         private void CardboardManager_OnModeChanged(bool isVrActive)
         {
             _isVrActive = isVrActive;
@@ -175,6 +181,7 @@ namespace Project.States
             _menuHud.OnClickNetworkServer += MenuHud_OnClickNetworkServer;
             _menuHud.OnClickNetworkHost += MenuHud_OnClickNetworkHost;
             _menuHud.OnClickNetworkClient += MenuHud_OnClickNetworkClient;
+            _menuHud.OnClickPlayOffline += MenuHud_OnClickPlayOffline;
         }
 
         private void UnsubscribeFromMenuHud()
@@ -182,6 +189,7 @@ namespace Project.States
             _menuHud.OnClickNetworkServer -= MenuHud_OnClickNetworkServer;
             _menuHud.OnClickNetworkHost -= MenuHud_OnClickNetworkHost;
             _menuHud.OnClickNetworkClient -= MenuHud_OnClickNetworkClient;
+            _menuHud.OnClickPlayOffline -= MenuHud_OnClickPlayOffline;
         }
 
         private void SelectHudManager()

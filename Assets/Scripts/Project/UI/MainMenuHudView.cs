@@ -18,6 +18,7 @@ namespace Project.UI
         public event Action OnNetworkServerButtonClicked;
         public event Action OnNetworkHostButtonClicked;
         public event Action OnNetworkClientButtonClicked;
+        public event Action OnPlayOfflineButtonClicked;
         public event Action<string> OnInputFieldValueChanged;
 
         [SerializeField]
@@ -32,12 +33,16 @@ namespace Project.UI
         [SerializeField]
         private Button _btnNetworkClient;
 
+        [SerializeField]
+        private Button _btnPlayOffline;
+
         protected override void OnEnable()
         {
             _inputFieldJoinCode.onValueChanged.AddListener(InputFieldValueChangedHandler);
             _btnNetworkServer.onClick.AddListener(ButtonNetworkServerClickHandler);
             _btnNetworkHost.onClick.AddListener(ButtonNetworkHostClickHandler);
             _btnNetworkClient.onClick.AddListener(ButtonNetworkClientClickHandler);
+            _btnPlayOffline.onClick.AddListener(ButtonPlayOfflineClickHandler);
         }
 
         protected override void OnDisable()
@@ -46,6 +51,7 @@ namespace Project.UI
             _btnNetworkServer.onClick.RemoveListener(ButtonNetworkServerClickHandler);
             _btnNetworkHost.onClick.RemoveListener(ButtonNetworkHostClickHandler);
             _btnNetworkClient.onClick.RemoveListener(ButtonNetworkClientClickHandler);
+            _btnPlayOffline.onClick.RemoveListener(ButtonPlayOfflineClickHandler);
         }
 
         protected override void OnModelChanged(MainMenuHudModel model)
@@ -72,6 +78,11 @@ namespace Project.UI
         {
             OnNetworkClientButtonClicked.SafeInvoke();
         }
+
+        private void ButtonPlayOfflineClickHandler()
+        {
+            OnPlayOfflineButtonClicked.SafeInvoke();
+        }
     }
 
     public sealed class MainMenuHudMediator : Mediator<MainMenuHudView>
@@ -79,6 +90,7 @@ namespace Project.UI
         public event Action OnClickNetworkServer;
         public event Action OnClickNetworkHost;
         public event Action OnClickNetworkClient;
+        public event Action OnClickPlayOffline;
 
         [Inject]
         private NetworkRelayManager _relayManager;
@@ -91,6 +103,7 @@ namespace Project.UI
             _view.OnNetworkHostButtonClicked += View_OnNetworkHostButtonClicked;
             _view.OnNetworkClientButtonClicked += View_OnNetworkClientButtonClicked;
             _view.OnInputFieldValueChanged += View_OnInputFieldValueChanged;
+            _view.OnPlayOfflineButtonClicked += View_OnPlayOfflineButtonClicked;
 
             _viewModel = new MainMenuHudModel { JoinCode = _relayManager.JoinCode };
 
@@ -103,6 +116,7 @@ namespace Project.UI
             _view.OnNetworkHostButtonClicked -= View_OnNetworkHostButtonClicked;
             _view.OnNetworkClientButtonClicked -= View_OnNetworkClientButtonClicked;
             _view.OnInputFieldValueChanged -= View_OnInputFieldValueChanged;
+            _view.OnPlayOfflineButtonClicked -= View_OnPlayOfflineButtonClicked;
         }
 
         private void View_OnNetworkServerButtonClicked()
@@ -126,6 +140,11 @@ namespace Project.UI
 
             _viewModel.JoinCode = value;
             _viewModel.SetChanged();
+        }
+
+        private void View_OnPlayOfflineButtonClicked()
+        {
+            OnClickPlayOffline.SafeInvoke();
         }
     }
 }

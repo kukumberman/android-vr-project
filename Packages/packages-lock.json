@@ -19,6 +19,13 @@
       },
       "hash": "92a54d904c2b0f3ae3a600bcc4cbc78f0475534d"
     },
+    "com.tayx.graphy": {
+      "version": "https://github.com/Tayx94/graphy.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "7b634c383ae631e7f4efaf08235c2d829a7d3ecc"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,

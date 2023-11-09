@@ -1,11 +1,9 @@
 using System.Collections.Generic;
+using Injection;
 using UnityEngine;
 
 public sealed class InventoryView : MonoBehaviour
 {
-    [SerializeField]
-    private InventoryItemBehaviour[] _prefabs;
-
     [SerializeField]
     private Transform[] _slots;
 
@@ -21,9 +19,7 @@ public sealed class InventoryView : MonoBehaviour
 
     private InventoryItemBehaviour[] _existingItems;
 
-    private Dictionary<EInventoryItemType, InventoryItemBehaviour> _map;
-
-    public int SlotsCount => _slots.Length;
+    private InventoryItemCollectionScriptableObject _itemCollection;
 
     private void OnDrawGizmos()
     {
@@ -36,26 +32,33 @@ public sealed class InventoryView : MonoBehaviour
         }
     }
 
-    public void Setup(int maxCapacity)
+    private void SetupIfNeeded(int maxCapacity)
     {
-        _existingItems = new InventoryItemBehaviour[maxCapacity];
-
-        _map = new Dictionary<EInventoryItemType, InventoryItemBehaviour>();
-
-        for (int i = 0; i < _prefabs.Length; i++)
+        if (_existingItems == null)
         {
-            var prefab = _prefabs[i];
-            _map[prefab.ItemType] = prefab;
+            _existingItems = new InventoryItemBehaviour[maxCapacity];
+            _itemCollection = Context.Current.Get<InventoryItemCollectionScriptableObject>();
         }
     }
 
     public void UpdateVisual(IList<EInventoryItemType> items)
     {
+        SetupIfNeeded(items.Count);
+
         for (int i = 0; i < items.Count; i++)
         {
             if (_existingItems[i] == null && items[i] != EInventoryItemType.None)
             {
                 CreateNewAt(items[i], i);
+
+                continue;
+            }
+
+            if (_existingItems[i] != null && items[i] == EInventoryItemType.None)
+            {
+                ClearAt(i);
+
+                continue;
             }
 
             if (
@@ -64,7 +67,7 @@ public sealed class InventoryView : MonoBehaviour
                 && _existingItems[i].ItemType != items[i]
             )
             {
-                Destroy(_existingItems[i].gameObject);
+                ClearAt(i);
 
                 CreateNewAt(items[i], i);
             }
@@ -75,20 +78,32 @@ public sealed class InventoryView : MonoBehaviour
     {
         for (int i = 0; i < _existingItems.Length; i++)
         {
-            if (_existingItems[i] != null)
-            {
-                Destroy(_existingItems[i].gameObject);
-            }
+            ClearAt(i);
         }
     }
 
     private void CreateNewAt(EInventoryItemType type, int index)
     {
-        var instance = Instantiate(_map[type], _slots[index]);
+        if (!_itemCollection.TryGet(type, out var prefab))
+        {
+            Debug.Log($"Prefab not found for item {type}");
+            return;
+        }
+
+        var instance = Instantiate(prefab, _slots[index]);
         instance.FixMe_InsideInventory = true;
         instance.FixMe_SlotIndex = index;
         _existingItems[index] = instance;
         instance.transform.localPosition = Vector3.zero;
         instance.transform.localScale = Vector3.one * _slotItemScale;
+    }
+
+    private void ClearAt(int index)
+    {
+        if (_existingItems[index] != null)
+        {
+            Destroy(_existingItems[index].gameObject);
+            _existingItems[index] = null;
+        }
     }
 }

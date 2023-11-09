@@ -101,8 +101,15 @@ namespace Project.States
                 )
             )
             {
-                var networkObject = inventoryItem.GetComponent<NetworkObject>();
-                _inventoryManager.TryPickupItemServerRpc(networkObject);
+                if (!inventoryItem.FixMe_InsideInventory)
+                {
+                    var networkObject = inventoryItem.GetComponent<NetworkObject>();
+                    _inventoryManager.TryPickupItemServerRpc(networkObject);
+                }
+                else
+                {
+                    _inventoryManager.TryUseItemServerRpc(inventoryItem.FixMe_SlotIndex);
+                }
             }
         }
     }

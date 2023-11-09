@@ -1,20 +1,135 @@
 using Unity.Netcode;
+using UnityEngine;
 
 public sealed class NetworkInventoryManager : NetworkBehaviour
 {
+    [SerializeField]
+    private int _maxSlots = 6;
+
+    public string InitialInventoryRawString()
+    {
+        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("", _maxSlots));
+    }
+
     [ServerRpc(RequireOwnership = false)]
     public void TryPickupItemServerRpc(
         NetworkObjectReference networkObjectReference,
         ServerRpcParams serverRpcParams = default
     )
     {
-        if (networkObjectReference.TryGet(out var networkObject))
-        {
-            // Dima: todo
-            // check raycast and distance
-            // create item in sender inventory
+        // Dima: todo
+        // check raycast and distance
 
-            networkObject.Despawn();
+        if (!networkObjectReference.TryGet(out var networkObject))
+        {
+            return;
         }
+
+        if (!networkObject.TryGetComponent<InventoryItemBehaviour>(out var inventoryItem))
+        {
+            return;
+        }
+
+        var senderId = serverRpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var networkClient))
+        {
+            return;
+        }
+
+        if (
+            !networkClient.PlayerObject.TryGetComponent<NetworkPlayerController>(
+                out var networkPlayer
+            )
+        )
+        {
+            return;
+        }
+
+        var inventory = InventoryHelper.FromRawString(
+            networkPlayer.InventoryRawString.Value.ToString(),
+            _maxSlots
+        );
+
+        if (!inventory.Add(inventoryItem.ItemType))
+        {
+            return;
+        }
+
+        networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+
+        networkObject.Despawn();
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void TryUseItemServerRpc(int slotIndex, ServerRpcParams serverRpcParams = default)
+    {
+        var senderId = serverRpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var networkClient))
+        {
+            return;
+        }
+
+        if (
+            !networkClient.PlayerObject.TryGetComponent<NetworkPlayerController>(
+                out var networkPlayer
+            )
+        )
+        {
+            return;
+        }
+
+        var inventory = InventoryHelper.FromRawString(
+            networkPlayer.InventoryRawString.Value.ToString(),
+            _maxSlots
+        );
+
+        if (!inventory.RemoveAt(slotIndex))
+        {
+            return;
+        }
+
+        networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+    }
+}
+
+public static class InventoryHelper
+{
+    public static Inventory FromRawString(string str, int length)
+    {
+        if (str == null)
+        {
+            str = "";
+        }
+
+        var items = new EInventoryItemType[length];
+
+        for (int i = 0; i < items.Length; i++)
+        {
+            if (i < str.Length)
+            {
+                if (byte.TryParse(str[i].ToString(), out var result))
+                {
+                    items[i] = (EInventoryItemType)result;
+                }
+            }
+        }
+
+        return new Inventory(items);
+    }
+
+    public static string ToRawString(Inventory inventory)
+    {
+        var sb = new System.Text.StringBuilder(inventory.Length);
+
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            var symbol = ((byte)inventory.ItemAt(i)).ToString();
+
+            sb.Append(symbol);
+        }
+
+        return sb.ToString();
     }
 }

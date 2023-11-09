@@ -16,6 +16,9 @@ public class LevelController : MonoBehaviour
     [Inject]
     private InventoryItemCollectionScriptableObject _itemCollection;
 
+    [Inject]
+    private NetworkInventoryManager _inventoryManager;
+
     private LocationLevelView _locationView;
 
     public void LoadScene()
@@ -62,8 +65,6 @@ public class LevelController : MonoBehaviour
             if (clientId == 0)
             {
                 _locationView = FindFirstObjectByType<LocationLevelView>();
-
-                _itemCollection.Setup();
 
                 _locationView.SpawnDynamicPickableItems(_itemCollection);
 
@@ -121,6 +122,9 @@ public class LevelController : MonoBehaviour
         // Dima: todo - apply rotation
 
         var networkObject = playerGameObject.GetComponent<NetworkObject>();
-        networkObject.SpawnWithOwnership(clientId, true);
+        networkObject.SpawnAsPlayerObject(clientId, true);
+
+        var networkPlayer = playerGameObject.GetComponent<NetworkPlayerController>();
+        networkPlayer.InventoryRawString.Value = _inventoryManager.InitialInventoryRawString();
     }
 }

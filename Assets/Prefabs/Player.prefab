@@ -1123,6 +1123,7 @@ MonoBehaviour:
   _thirdPersonController: {fileID: 4195164250923738992}
   _localContent: {fileID: 5660991601359849051}
   _remoteContent: {fileID: 7719324789178577056}
+  _firstPersonInventoryView: {fileID: 2265087135370945118}
 --- !u!1 &1233284053426614674
 GameObject:
   m_ObjectHideFlags: 0
@@ -3034,6 +3035,7 @@ GameObject:
   - component: {fileID: 1432213111571098118}
   - component: {fileID: 4005809975638150621}
   - component: {fileID: 8090972932067807950}
+  - component: {fileID: 2265087135370945118}
   m_Layer: 0
   m_Name: Local
   m_TagString: Untagged
@@ -3128,6 +3130,28 @@ MonoBehaviour:
   _mouseSensitivity: 2
   _head: {fileID: 6197602577048795784}
   _xrDevice: {fileID: 8994029741571387984}
+--- !u!114 &2265087135370945118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5660991601359849051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e978c129747f67247abbb8a916df446c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _slots:
+  - {fileID: 2069063799474964763}
+  - {fileID: 8216819903948817057}
+  - {fileID: 5007676538277342312}
+  - {fileID: 3733699221357503718}
+  - {fileID: 3551945293416540270}
+  - {fileID: 3888508443244546829}
+  _slotItemScale: 0.1
+  _debugDrawGizmo: 1
+  _debugGizmoRadius: 0.02
 --- !u!1 &5730071101785141189
 GameObject:
   m_ObjectHideFlags: 0

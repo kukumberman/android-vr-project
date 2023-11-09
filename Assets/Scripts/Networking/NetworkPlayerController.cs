@@ -1,4 +1,5 @@
 using System;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -18,6 +19,9 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     [SerializeField]
     private GameObject _remoteContent;
 
+    [SerializeField]
+    private InventoryView _firstPersonInventoryView;
+
     private NetworkVariable<float> _bodyYawAngle = new NetworkVariable<float>(
         0,
         NetworkVariableReadPermission.Everyone,
@@ -35,6 +39,11 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Owner
     );
+
+    private NetworkVariable<FixedString32Bytes> _inventoryRawString =
+        new("", NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+
+    public NetworkVariable<FixedString32Bytes> InventoryRawString => _inventoryRawString;
 
     public PlayerController Controller => _localPlayerController;
 
@@ -73,5 +82,24 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         {
             OnLocalPlayerSpawned.SafeInvoke(this);
         }
+
+        _inventoryRawString.OnValueChanged += OnInventoryChanged;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        _inventoryRawString.OnValueChanged -= OnInventoryChanged;
+    }
+
+    private void OnInventoryChanged(FixedString32Bytes prev, FixedString32Bytes current)
+    {
+        SyncFirstPersonInventory();
+    }
+
+    private void SyncFirstPersonInventory()
+    {
+        var str = _inventoryRawString.Value.ToString();
+        var inventory = InventoryHelper.FromRawString(str, str.Length);
+        _firstPersonInventoryView.UpdateVisual(inventory.Array);
     }
 }

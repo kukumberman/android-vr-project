@@ -1,7 +1,6 @@
 using System;
-using System.Collections.Generic;
 
-public enum EInventoryItemType
+public enum EInventoryItemType : byte
 {
     None,
     RedApple,
@@ -12,13 +11,20 @@ public class Inventory
 {
     public event Action OnInventoryChanged;
 
-    private readonly EInventoryItemType[] _items;
+    private EInventoryItemType[] _items;
 
-    public IList<EInventoryItemType> Items => Array.AsReadOnly(_items);
+    public EInventoryItemType[] Array => _items;
+
+    public int Length => _items.Length;
 
     public Inventory(int maxCapacity)
     {
         _items = new EInventoryItemType[maxCapacity];
+    }
+
+    public Inventory(EInventoryItemType[] items)
+    {
+        _items = items;
     }
 
     public bool Add(EInventoryItemType item)
@@ -96,6 +102,16 @@ public class Inventory
         }
 
         return -1;
+    }
+
+    public EInventoryItemType ItemAt(int index)
+    {
+        if (index < 0 || index >= _items.Length)
+        {
+            return EInventoryItemType.None;
+        }
+
+        return _items[index];
     }
 
     private void DispatchChangedEvent()

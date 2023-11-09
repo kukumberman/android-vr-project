@@ -25,6 +25,9 @@ namespace Project.States
         [Inject]
         private WorldCanvasHudFactory _hudFactory;
 
+        [Inject]
+        private InventoryItemCollectionScriptableObject _itemCollection;
+
         public override async void Initialize()
         {
             _context.InstallByName("HudManager_WorldCanvas", new HudManager(_hudFactory));
@@ -39,6 +42,8 @@ namespace Project.States
             {
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
             }
+
+            _itemCollection.Setup();
 
 #if UNITY_EDITOR
             if (_game.UseFastModeEnter && FastPlaymodeEnter())

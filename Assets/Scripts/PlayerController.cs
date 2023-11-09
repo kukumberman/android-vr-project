@@ -65,6 +65,8 @@ public class PlayerController : MonoBehaviour
 
     public Vector3 PositionLookAt => _cameraController.Origin + _cameraController.Forward * 5;
 
+    public bool IsMoving => _currentState == PlayerState.MovingForward;
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Confined;

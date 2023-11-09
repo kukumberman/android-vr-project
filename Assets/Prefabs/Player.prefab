@@ -912,7 +912,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 0}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 90
+    FieldOfView: 60
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 100
@@ -4202,6 +4202,7 @@ MonoBehaviour:
   _headLookAtPoint: {fileID: 5098717947639279234}
   _body: {fileID: 6539065519931543664}
   _smoothFactor01: 0.2
+  _animator: {fileID: 5995476666455318256}
 --- !u!1 &7993295799286545988
 GameObject:
   m_ObjectHideFlags: 0

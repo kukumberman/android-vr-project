@@ -12,6 +12,9 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [Range(0, 1)]
     private float _smoothFactor01;
 
+    [SerializeField]
+    private Animator _animator;
+
     public void HeadLookAtOvertime(Vector3 position)
     {
         var smoothPosition = Vector3.Lerp(
@@ -27,5 +30,10 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
         var angles = _body.localEulerAngles;
         angles.y = Mathf.LerpAngle(angles.y, yaw, _smoothFactor01 * 50 * Time.deltaTime);
         _body.transform.localEulerAngles = angles;
+    }
+
+    public void SetIsMoving(bool isMoving)
+    {
+        _animator.SetBool("IsMoving", isMoving);
     }
 }

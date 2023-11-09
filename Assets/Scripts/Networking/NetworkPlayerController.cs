@@ -30,6 +30,12 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         NetworkVariableWritePermission.Owner
     );
 
+    private NetworkVariable<bool> _isMoving = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+    );
+
     public PlayerController Controller => _localPlayerController;
 
     private void Awake()
@@ -45,11 +51,13 @@ public sealed class NetworkPlayerController : NetworkBehaviour
 
             _bodyYawAngle.Value = _localPlayerController.BodyYawAngle;
             _positionLookAt.Value = _localPlayerController.PositionLookAt;
+            _isMoving.Value = _localPlayerController.IsMoving;
         }
         else
         {
             _thirdPersonController.RotateBodyOvertime(_bodyYawAngle.Value);
             _thirdPersonController.HeadLookAtOvertime(_positionLookAt.Value);
+            _thirdPersonController.SetIsMoving(_isMoving.Value);
         }
     }
 

@@ -15,6 +15,9 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [SerializeField]
     private Animator _animator;
 
+    [SerializeField]
+    private PlayerHandSlotBehaviour _handSlot;
+
     public void HeadLookAtOvertime(Vector3 position)
     {
         var smoothPosition = Vector3.Lerp(
@@ -35,5 +38,10 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     public void SetIsMoving(bool isMoving)
     {
         _animator.SetBool("IsMoving", isMoving);
+    }
+
+    public void SetHandActiveItem(EInventoryItemType type)
+    {
+        _handSlot.SetActiveItem(type);
     }
 }

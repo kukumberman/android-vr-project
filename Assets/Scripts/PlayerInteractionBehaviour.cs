@@ -3,9 +3,11 @@ using UnityEngine;
 
 public enum ButtonInteractionType
 {
-    Inventory,
+    InventoryOpen,
+    InventoryClose,
     Movement,
     Shutdown,
+    HideActiveHandItem,
 }
 
 public class PlayerInteractionBehaviour : MonoBehaviour
@@ -19,20 +21,10 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private GameObject _buttons;
 
     [SerializeField]
+    private GameObject _inventoryButtons;
+
+    [SerializeField]
     private Animator _backpackAnimator;
-
-    private bool _isInventoryOpen;
-
-    private void Update()
-    {
-        if (_isInventoryOpen)
-        {
-            if (_player.HeadPitchAngle < 0)
-            {
-                CloseInventory();
-            }
-        }
-    }
 
     public void ButtonMovementAction()
     {
@@ -44,19 +36,36 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         OnButtonInteracted.SafeInvoke(ButtonInteractionType.Shutdown);
     }
 
-    public void ButtonInventoryAction()
+    public void ButtonOpenInventoryAction()
     {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Inventory);
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.InventoryOpen);
 
+        OpenInventory();
+    }
+
+    public void ButtonCloseInventoryAction()
+    {
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.InventoryClose);
+
+        CloseInventory();
+    }
+
+    public void ButtonHideActiveHandItemAction()
+    {
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.HideActiveHandItem);
+    }
+
+    private void OpenInventory()
+    {
         _buttons.SetActive(false);
+        _inventoryButtons.SetActive(true);
         _backpackAnimator.SetTrigger("Open Trigger");
-        _isInventoryOpen = true;
     }
 
     private void CloseInventory()
     {
         _buttons.SetActive(true);
+        _inventoryButtons.SetActive(false);
         _backpackAnimator.SetTrigger("Close Trigger");
-        _isInventoryOpen = false;
     }
 }

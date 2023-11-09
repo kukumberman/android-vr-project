@@ -7,9 +7,6 @@ public sealed class InventoryView : MonoBehaviour
     [SerializeField]
     private Transform[] _slots;
 
-    [SerializeField]
-    private float _slotItemScale;
-
     [Header("Debug")]
     [SerializeField]
     private bool _debugDrawGizmo;
@@ -95,7 +92,6 @@ public sealed class InventoryView : MonoBehaviour
         instance.FixMe_SlotIndex = index;
         _existingItems[index] = instance;
         instance.transform.localPosition = Vector3.zero;
-        instance.transform.localScale = Vector3.one * _slotItemScale;
     }
 
     private void ClearAt(int index)

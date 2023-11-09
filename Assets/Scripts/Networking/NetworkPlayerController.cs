@@ -11,6 +11,9 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     private PlayerController _localPlayerController;
 
     [SerializeField]
+    private FirstPersonPlayerController _firstPersonController;
+
+    [SerializeField]
     private ThirdPersonPlayerController _thirdPersonController;
 
     [SerializeField]
@@ -18,9 +21,6 @@ public sealed class NetworkPlayerController : NetworkBehaviour
 
     [SerializeField]
     private GameObject _remoteContent;
-
-    [SerializeField]
-    private InventoryView _firstPersonInventoryView;
 
     private NetworkVariable<float> _bodyYawAngle = new NetworkVariable<float>(
         0,
@@ -43,7 +43,16 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     private NetworkVariable<FixedString32Bytes> _inventoryRawString =
         new("", NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
 
+    private NetworkVariable<EInventoryItemType> _handActiveItem =
+        new(
+            EInventoryItemType.None,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
+
     public NetworkVariable<FixedString32Bytes> InventoryRawString => _inventoryRawString;
+
+    public NetworkVariable<EInventoryItemType> HandActiveItem => _handActiveItem;
 
     public PlayerController Controller => _localPlayerController;
 
@@ -83,23 +92,43 @@ public sealed class NetworkPlayerController : NetworkBehaviour
             OnLocalPlayerSpawned.SafeInvoke(this);
         }
 
-        _inventoryRawString.OnValueChanged += OnInventoryChanged;
+        _inventoryRawString.OnValueChanged += OnInventoryRawString_ValueChanged;
+        _handActiveItem.OnValueChanged += OnCurrentItemInHand_ValueChanged;
     }
 
     public override void OnNetworkDespawn()
     {
-        _inventoryRawString.OnValueChanged -= OnInventoryChanged;
+        _inventoryRawString.OnValueChanged -= OnInventoryRawString_ValueChanged;
+        _handActiveItem.OnValueChanged -= OnCurrentItemInHand_ValueChanged;
     }
 
-    private void OnInventoryChanged(FixedString32Bytes prev, FixedString32Bytes current)
+    private void OnInventoryRawString_ValueChanged(
+        FixedString32Bytes prev,
+        FixedString32Bytes current
+    )
     {
         SyncFirstPersonInventory();
+    }
+
+    private void OnCurrentItemInHand_ValueChanged(
+        EInventoryItemType prev,
+        EInventoryItemType current
+    )
+    {
+        if (IsOwner)
+        {
+            _firstPersonController.SetHandActiveItem(_handActiveItem.Value);
+        }
+        else
+        {
+            _thirdPersonController.SetHandActiveItem(_handActiveItem.Value);
+        }
     }
 
     private void SyncFirstPersonInventory()
     {
         var str = _inventoryRawString.Value.ToString();
         var inventory = InventoryHelper.FromRawString(str, str.Length);
-        _firstPersonInventoryView.UpdateVisual(inventory.Array);
+        _firstPersonController.UpdateInventory(inventory);
     }
 }

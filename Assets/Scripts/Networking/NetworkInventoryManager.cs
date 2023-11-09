@@ -8,7 +8,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 
     public string InitialInventoryRawString()
     {
-        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("", _maxSlots));
+        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("12", _maxSlots));
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -85,12 +85,60 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             _maxSlots
         );
 
+        var itemType = inventory.ItemAt(slotIndex);
+
         if (!inventory.RemoveAt(slotIndex))
         {
             return;
         }
 
+        var handItem = networkPlayer.HandActiveItem.Value;
+
+        if (handItem != EInventoryItemType.None)
+        {
+            inventory.Add(handItem);
+        }
+
         networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+        networkPlayer.HandActiveItem.Value = itemType;
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void TryHideActiveHandItemServerRpc(ServerRpcParams serverRpcParams = default)
+    {
+        var senderId = serverRpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var networkClient))
+        {
+            return;
+        }
+
+        if (
+            !networkClient.PlayerObject.TryGetComponent<NetworkPlayerController>(
+                out var networkPlayer
+            )
+        )
+        {
+            return;
+        }
+
+        if (networkPlayer.HandActiveItem.Value == EInventoryItemType.None)
+        {
+            return;
+        }
+
+        var itemType = networkPlayer.HandActiveItem.Value;
+
+        var inventory = InventoryHelper.FromRawString(
+            networkPlayer.InventoryRawString.Value.ToString(),
+            _maxSlots
+        );
+
+        if (inventory.Add(itemType))
+        {
+            networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+            networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
+        }
     }
 }
 

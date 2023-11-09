@@ -91,6 +91,10 @@ namespace Project.States
             {
                 _shutdownManager.GoToMenu();
             }
+            else if (interactionType == ButtonInteractionType.HideActiveHandItem)
+            {
+                _inventoryManager.TryHideActiveHandItemServerRpc();
+            }
         }
 
         private void PointerRaycaster_OnPointerDoneEvent()

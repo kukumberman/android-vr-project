@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using PrimeTween;
 
 public enum EDoorState
 {
@@ -24,6 +25,12 @@ public class NetworkDoor : NetworkBehaviour
             NetworkVariableWritePermission.Server
         );
 
+    [Header("Tween")]
+    [SerializeField]
+    private float _tweenDuration = 1;
+
+    private Tween _tween;
+
     public NetworkVariable<EDoorState> State => _state;
 
     public override void OnNetworkSpawn()
@@ -44,8 +51,7 @@ public class NetworkDoor : NetworkBehaviour
 
     private void State_OnValueChanged(EDoorState prev, EDoorState current)
     {
-        // Todo: smooth rotation
-        SetAngle(GetAngle());
+        SetAngleSmoothly(GetAngle());
     }
 
     private int GetAngle()
@@ -69,5 +75,13 @@ public class NetworkDoor : NetworkBehaviour
     private void SetAngle(int angle)
     {
         _origin.localRotation = Quaternion.AngleAxis(angle, Vector3.up);
+    }
+
+    private void SetAngleSmoothly(int angle)
+    {
+        var targetRotation = Quaternion.AngleAxis(angle, Vector3.up);
+
+        _tween.Stop();
+        _tween = Tween.LocalRotation(_origin, targetRotation, _tweenDuration, Ease.Default);
     }
 }

@@ -8,7 +8,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 
     public string InitialInventoryRawString()
     {
-        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("12", _maxSlots));
+        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("123", _maxSlots));
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -138,6 +138,60 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
         {
             networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
             networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
+        }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void HandleDoorInteractionServerRpc(
+        NetworkObjectReference networkObjectReference,
+        ServerRpcParams serverRpcParams = default
+    )
+    {
+        if (!networkObjectReference.TryGet(out var networkObject))
+        {
+            return;
+        }
+
+        if (!networkObject.TryGetComponent<NetworkDoor>(out var door))
+        {
+            return;
+        }
+
+        var senderId = serverRpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var networkClient))
+        {
+            return;
+        }
+
+        if (
+            !networkClient.PlayerObject.TryGetComponent<NetworkPlayerController>(
+                out var networkPlayer
+            )
+        )
+        {
+            return;
+        }
+
+        if (
+            networkPlayer.HandActiveItem.Value == EInventoryItemType.Lockpick
+            && door.State.Value == EDoorState.Locked
+        )
+        {
+            door.State.Value = EDoorState.Opened;
+
+            networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
+        }
+        else
+        {
+            if (door.State.Value == EDoorState.Opened)
+            {
+                door.State.Value = EDoorState.Closed;
+            }
+            else if (door.State.Value == EDoorState.Closed)
+            {
+                door.State.Value = EDoorState.Opened;
+            }
         }
     }
 }

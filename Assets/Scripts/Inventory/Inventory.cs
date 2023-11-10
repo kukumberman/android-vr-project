@@ -5,6 +5,7 @@ public enum EInventoryItemType : byte
     None,
     RedApple,
     GreenApple,
+    Lockpick,
 }
 
 public class Inventory

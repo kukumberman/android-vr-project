@@ -83,7 +83,7 @@ public sealed class InventoryView : MonoBehaviour
     {
         if (!_itemCollection.TryGet(type, out var prefab))
         {
-            Debug.Log($"Prefab not found for item {type}");
+            Debug.LogWarning($"Prefab not found for item {type}");
             return;
         }
 

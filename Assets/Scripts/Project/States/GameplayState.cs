@@ -115,6 +115,13 @@ namespace Project.States
                     _inventoryManager.TryUseItemServerRpc(inventoryItem.FixMe_SlotIndex);
                 }
             }
+            else if (
+                _pointerRaycaster.GazedAtObject.TryGetComponent<NetworkDoorLock>(out var doorLock)
+            )
+            {
+                var networkObject = doorLock.TargetDoor.GetComponent<NetworkObject>();
+                _inventoryManager.HandleDoorInteractionServerRpc(networkObject);
+            }
         }
     }
 }

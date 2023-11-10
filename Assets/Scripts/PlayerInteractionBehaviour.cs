@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public enum ButtonInteractionType
@@ -18,13 +19,25 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private PlayerController _player;
 
     [SerializeField]
-    private GameObject _buttons;
+    private PlayerInteractableButtonBehaviour[] _mainButtons;
 
     [SerializeField]
-    private GameObject _inventoryButtons;
+    private PlayerInteractableButtonBehaviour[] _inventoryButtons;
 
     [SerializeField]
     private Animator _backpackAnimator;
+
+    [SerializeField]
+    private float _waitDelayBeforeFullyOpened = 1;
+
+    [SerializeField]
+    private float _waitDelayBeforeFullyClosed = 1;
+
+    private void Start()
+    {
+        ButtonGroupSetActive(_mainButtons, true, true);
+        ButtonGroupSetActive(_inventoryButtons, false, true);
+    }
 
     public void ButtonMovementAction()
     {
@@ -57,15 +70,39 @@ public class PlayerInteractionBehaviour : MonoBehaviour
 
     private void OpenInventory()
     {
-        _buttons.SetActive(false);
-        _inventoryButtons.SetActive(true);
-        _backpackAnimator.SetTrigger("Open Trigger");
+        StartCoroutine(OpenInventoryCoroutine());
     }
 
     private void CloseInventory()
     {
-        _buttons.SetActive(true);
-        _inventoryButtons.SetActive(false);
+        StartCoroutine(CloseInventoryCoroutine());
+    }
+
+    private IEnumerator OpenInventoryCoroutine()
+    {
+        ButtonGroupSetActive(_mainButtons, false);
+        _backpackAnimator.SetTrigger("Open Trigger");
+        yield return new WaitForSeconds(_waitDelayBeforeFullyOpened);
+        ButtonGroupSetActive(_inventoryButtons, true);
+    }
+
+    private IEnumerator CloseInventoryCoroutine()
+    {
+        ButtonGroupSetActive(_inventoryButtons, false);
         _backpackAnimator.SetTrigger("Close Trigger");
+        yield return new WaitForSeconds(_waitDelayBeforeFullyClosed);
+        ButtonGroupSetActive(_mainButtons, true);
+    }
+
+    private void ButtonGroupSetActive(
+        PlayerInteractableButtonBehaviour[] buttons,
+        bool active,
+        bool immediately = false
+    )
+    {
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            buttons[i].SetActive(active, immediately);
+        }
     }
 }

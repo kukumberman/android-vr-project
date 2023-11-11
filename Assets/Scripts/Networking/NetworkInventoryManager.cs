@@ -8,7 +8,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 
     public string InitialInventoryRawString()
     {
-        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("123", _maxSlots));
+        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("001230", _maxSlots));
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -198,7 +198,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 
 public static class InventoryHelper
 {
-    public static Inventory FromRawString(string str, int length)
+    public static void FromRawString(IInventory existingInventory, string str, int length)
     {
         if (str == null)
         {
@@ -218,10 +218,10 @@ public static class InventoryHelper
             }
         }
 
-        return new Inventory(items);
+        existingInventory.Items = items;
     }
 
-    public static string ToRawString(Inventory inventory)
+    public static string ToRawString(IInventory inventory)
     {
         var sb = new System.Text.StringBuilder(inventory.Length);
 
@@ -233,5 +233,14 @@ public static class InventoryHelper
         }
 
         return sb.ToString();
+    }
+
+    public static PlayerInventory FromRawString(string str, int length)
+    {
+        var largeCapacity = 2;
+        var smallCapacity = length - largeCapacity;
+        var inventory = new PlayerInventory(largeCapacity, smallCapacity);
+        FromRawString(inventory, str, length);
+        return inventory;
     }
 }

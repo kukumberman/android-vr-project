@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public enum EInventoryItemType : byte
 {
@@ -6,15 +7,38 @@ public enum EInventoryItemType : byte
     RedApple,
     GreenApple,
     Lockpick,
+    Sword,
+    Pickaxe,
 }
 
-public class Inventory
+public interface IInventory
+{
+    EInventoryItemType[] Items { get; set; }
+
+    int Length { get; }
+
+    bool Add(EInventoryItemType item);
+
+    bool RemoveAt(int index);
+
+    bool Contains(EInventoryItemType item);
+
+    int IndexOf(EInventoryItemType item);
+
+    EInventoryItemType ItemAt(int index);
+}
+
+public class Inventory : IInventory
 {
     public event Action OnInventoryChanged;
 
     private EInventoryItemType[] _items;
 
-    public EInventoryItemType[] Array => _items;
+    public EInventoryItemType[] Items
+    {
+        get => _items;
+        set => _items = value;
+    }
 
     public int Length => _items.Length;
 
@@ -118,5 +142,100 @@ public class Inventory
     private void DispatchChangedEvent()
     {
         OnInventoryChanged?.Invoke();
+    }
+}
+
+public class PlayerInventory : IInventory
+{
+    public static HashSet<EInventoryItemType> DefinedLargeItems = new HashSet<EInventoryItemType>
+    {
+        EInventoryItemType.Sword,
+        EInventoryItemType.Pickaxe,
+    };
+
+    private Inventory _largeInventory;
+    private Inventory _smallInventory;
+
+    public EInventoryItemType[] Items
+    {
+        get
+        {
+            var list = new List<EInventoryItemType>();
+            list.AddRange(_largeInventory.Items);
+            list.AddRange(_smallInventory.Items);
+            return list.ToArray();
+        }
+        set
+        {
+            var array = value;
+            var large = new EInventoryItemType[_largeInventory.Length];
+            var small = new EInventoryItemType[_smallInventory.Length];
+
+            Array.Copy(array, 0, large, 0, large.Length);
+            Array.Copy(array, large.Length, small, 0, small.Length);
+
+            _largeInventory.Items = large;
+            _smallInventory.Items = small;
+        }
+    }
+
+    public int Length => _largeInventory.Length + _smallInventory.Length;
+
+    public PlayerInventory(int largeCapacity, int smallCapacity)
+    {
+        _largeInventory = new Inventory(largeCapacity);
+        _smallInventory = new Inventory(smallCapacity);
+    }
+
+    public bool Add(EInventoryItemType item)
+    {
+        if (DefinedLargeItems.Contains(item))
+        {
+            return _largeInventory.Add(item);
+        }
+
+        return _smallInventory.Add(item);
+    }
+
+    public bool Contains(EInventoryItemType item)
+    {
+        if (DefinedLargeItems.Contains(item))
+        {
+            return _largeInventory.Contains(item);
+        }
+
+        return _smallInventory.Contains(item);
+    }
+
+    public int IndexOf(EInventoryItemType item)
+    {
+        if (DefinedLargeItems.Contains(item))
+        {
+            return _largeInventory.IndexOf(item);
+        }
+
+        return _smallInventory.IndexOf(item);
+    }
+
+    public EInventoryItemType ItemAt(int index)
+    {
+        if (index >= 0 && index < _largeInventory.Length)
+        {
+            return _largeInventory.ItemAt(index);
+        }
+
+        var idx = index - _largeInventory.Length;
+        return _smallInventory.ItemAt(idx);
+    }
+
+    public bool RemoveAt(int index)
+    {
+        if (index >= 0 && index < _largeInventory.Length)
+        {
+            return _largeInventory.RemoveAt(index);
+        }
+
+        var idx = index - _largeInventory.Length;
+        return _smallInventory.RemoveAt(idx);
     }
 }

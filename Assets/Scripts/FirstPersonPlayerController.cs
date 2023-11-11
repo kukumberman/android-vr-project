@@ -43,9 +43,9 @@ public sealed class FirstPersonPlayerController : MonoBehaviour
 
     public PlayerInteractionBehaviour Interaction => _interaction;
 
-    public void UpdateInventory(Inventory inventory)
+    public void UpdateInventory(IInventory inventory)
     {
-        _inventoryView.UpdateVisual(inventory.Array);
+        _inventoryView.UpdateVisual(inventory.Items);
     }
 
     public void SetHandActiveItem(EInventoryItemType type)

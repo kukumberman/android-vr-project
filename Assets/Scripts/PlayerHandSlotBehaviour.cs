@@ -46,6 +46,9 @@ public sealed class PlayerHandSlotBehaviour : MonoBehaviour
         {
             _currentItemInHand = Instantiate(prefab, _itemInHandContainer).gameObject;
             _currentItemInHand.transform.localPosition = Vector3.zero;
+
+            var collider = _currentItemInHand.GetComponent<Collider>();
+            Destroy(collider);
         }
     }
 

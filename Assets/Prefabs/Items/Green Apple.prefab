@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4326459886010071349}
   - component: {fileID: 3400644585021494660}
   - component: {fileID: 7936562518415854974}
+  - component: {fileID: 3327985877948919760}
   m_Layer: 0
   m_Name: Green Apple
   m_TagString: Untagged
@@ -114,6 +115,18 @@ MonoBehaviour:
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
+--- !u!114 &3327985877948919760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739198634388531690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 668c0d93d187aca4c9e6da5dc2d2d58f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6830921447806659520
 GameObject:
   m_ObjectHideFlags: 0

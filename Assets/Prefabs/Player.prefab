@@ -1216,9 +1216,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f48f3e0936e835f44be736b6a9df14e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _origin: {fileID: 7082868961796038339}
+  _rotationOrigin: {fileID: 7082868961796038339}
   _followTarget: {fileID: 8994029741571387984}
+  _depthOrigin: {fileID: 4310900087009385782}
+  _originForDepthAngle: {fileID: 699420024943246032}
+  _animator: {fileID: 8655442069170487958}
   _smoothFactor01: 0.1
+  _depthSmoothFactor01: 0.1
+  _clampDynamicDepth: 1
+  _maxDynamicDepth: 0.8
 --- !u!1 &1141968331268870060
 GameObject:
   m_ObjectHideFlags: 0
@@ -3252,7 +3258,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4560673955629283655}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.25, y: 0, z: 0.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3941,7 +3947,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35149ebc9eb601b4285785ca4c342076, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _player: {fileID: 1965784323780347656}
+  _handController: {fileID: 1915304116191147747}
   _mainButtons:
   - {fileID: 5027200170371137728}
   - {fileID: 6011444957625328728}

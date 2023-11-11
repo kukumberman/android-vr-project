@@ -16,7 +16,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     public event Action<ButtonInteractionType> OnButtonInteracted;
 
     [SerializeField]
-    private PlayerController _player;
+    private PlayerHandController _handController;
 
     [SerializeField]
     private PlayerInteractableButtonBehaviour[] _mainButtons;
@@ -33,10 +33,35 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     [SerializeField]
     private float _waitDelayBeforeFullyClosed = 1;
 
+    private PointerRaycastController _pointerRaycaster;
+    private FirstPersonPlayerController _firstPersonController;
+
+    private void Awake()
+    {
+        _pointerRaycaster = FindFirstObjectByType<PointerRaycastController>();
+        _firstPersonController = GetComponent<FirstPersonPlayerController>();
+    }
+
+    private void OnEnable()
+    {
+        _pointerRaycaster.OnPointerEnterEvent += PointerRaycaster_OnPointerEnterEvent;
+        _pointerRaycaster.OnPointerExitEvent += PointerRaycaster_OnPointerExitEvent;
+        _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
+    }
+
+    private void OnDisable()
+    {
+        _pointerRaycaster.OnPointerEnterEvent -= PointerRaycaster_OnPointerEnterEvent;
+        _pointerRaycaster.OnPointerExitEvent -= PointerRaycaster_OnPointerExitEvent;
+        _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
+    }
+
     private void Start()
     {
         ButtonGroupSetActive(_mainButtons, true, true);
         ButtonGroupSetActive(_inventoryButtons, false, true);
+
+        PlayHandAnimationBasedOnActiveItem();
     }
 
     public void ButtonMovementAction()
@@ -103,6 +128,53 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         for (int i = 0; i < buttons.Length; i++)
         {
             buttons[i].SetActive(active, immediately);
+        }
+    }
+
+    private void PointerRaycaster_OnPointerEnterEvent()
+    {
+        if (
+            _pointerRaycaster.GazedAtObject.TryGetComponent<PlayerHandInteractableModifier>(
+                out var _
+            )
+        )
+        {
+            _handController.SetDepth(_pointerRaycaster.HitDistance);
+
+            _handController.PlayAnimation(PlayerHandController.AnimationStateType.Interaction);
+        }
+    }
+
+    private void PointerRaycaster_OnPointerExitEvent()
+    {
+        ResetHandInteraction();
+    }
+
+    private void PointerRaycaster_OnPointerDoneEvent()
+    {
+        ResetHandInteraction();
+    }
+
+    private void ResetHandInteraction()
+    {
+        _handController.ResetDepth();
+
+        PlayHandAnimationBasedOnActiveItem();
+    }
+
+    private void PlayHandAnimationBasedOnActiveItem()
+    {
+        // Dima:
+        // bug due to network delay
+        // if player has no item and selects new item - idle anim is still played
+
+        if (_firstPersonController.HandActiveItem == EInventoryItemType.None)
+        {
+            _handController.PlayAnimation(PlayerHandController.AnimationStateType.Idle);
+        }
+        else
+        {
+            _handController.PlayAnimation(PlayerHandController.AnimationStateType.Holds1);
         }
     }
 }

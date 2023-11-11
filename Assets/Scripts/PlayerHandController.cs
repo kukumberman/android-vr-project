@@ -71,6 +71,31 @@ public sealed class PlayerHandController : MonoBehaviour
         _animator.CrossFade(state.ToString(), 0.1f);
     }
 
+    public void PlayAnimationBasedOnActiveItem(EInventoryItemType item)
+    {
+        if (item == EInventoryItemType.None)
+        {
+            PlayAnimation(AnimationStateType.Idle);
+        }
+        else
+        {
+            PlayAnimation(AnimationStateType.Holds1);
+        }
+    }
+
+    public void SetIsCrouching(bool active)
+    {
+        // todo: values from config
+        var y = !active ? 1.4f : 1f;
+        var z = !active ? 0.4f : 0.2f;
+
+        _rotationOrigin.localPosition = Vector3.up * y;
+
+        var pos = _originForDepthAngle.localPosition;
+        pos.z = z;
+        _originForDepthAngle.localPosition = pos;
+    }
+
     private void HandleRotationSmoothly()
     {
         var t = _smoothFactor01 * 50 * Time.deltaTime;

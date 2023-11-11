@@ -64,4 +64,15 @@ public sealed class PhysicsMovementBehaviour : MonoBehaviour
 
         _characterController.Move(_velocity);
     }
+
+    public void SetColliderHeight(float height)
+    {
+        _characterController.height = height;
+        _characterController.center = height * 0.5f * Vector3.up;
+    }
+
+    public void SetSpeed(float speed)
+    {
+        _speed = speed;
+    }
 }

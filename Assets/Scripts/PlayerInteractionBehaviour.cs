@@ -6,7 +6,8 @@ public enum ButtonInteractionType
 {
     InventoryOpen,
     InventoryClose,
-    Movement,
+    ToggleMovement,
+    ToggleCrouch,
     Shutdown,
     HideActiveHandItem,
 }
@@ -66,7 +67,12 @@ public class PlayerInteractionBehaviour : MonoBehaviour
 
     public void ButtonMovementAction()
     {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Movement);
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.ToggleMovement);
+    }
+
+    public void ButtonCrouchAction()
+    {
+        OnButtonInteracted.SafeInvoke(ButtonInteractionType.ToggleCrouch);
     }
 
     public void ButtonShutdownAction()
@@ -164,17 +170,6 @@ public class PlayerInteractionBehaviour : MonoBehaviour
 
     private void PlayHandAnimationBasedOnActiveItem()
     {
-        // Dima:
-        // bug due to network delay
-        // if player has no item and selects new item - idle anim is still played
-
-        if (_firstPersonController.HandActiveItem == EInventoryItemType.None)
-        {
-            _handController.PlayAnimation(PlayerHandController.AnimationStateType.Idle);
-        }
-        else
-        {
-            _handController.PlayAnimation(PlayerHandController.AnimationStateType.Holds1);
-        }
+        _handController.PlayAnimationBasedOnActiveItem(_firstPersonController.HandActiveItem);
     }
 }

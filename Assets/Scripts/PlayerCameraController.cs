@@ -63,6 +63,11 @@ public class PlayerCameraController : MonoBehaviour
         _eulerAngles.y = 0;
     }
 
+    public void SetCameraHeight(float y)
+    {
+        _head.localPosition = Vector3.up * y;
+    }
+
     private void ProcessStandaloneInput()
     {
         _eulerAngles.x -= Input.GetAxisRaw("Mouse Y") * _mouseSensitivity;

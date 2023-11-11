@@ -46,7 +46,7 @@ namespace Project.States
 
         private void SubscribeToLocalPlayerEvents()
         {
-            _localPlayer.Controller.GetComponent<PlayerInteractionBehaviour>().OnButtonInteracted +=
+            _localPlayer.LocalController.Interaction.OnButtonInteracted +=
                 GameplayState_OnButtonInteracted;
 
             _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
@@ -54,7 +54,7 @@ namespace Project.States
 
         private void UnsubscribeFromLocalPlayerEvents()
         {
-            _localPlayer.Controller.GetComponent<PlayerInteractionBehaviour>().OnButtonInteracted -=
+            _localPlayer.LocalController.Interaction.OnButtonInteracted -=
                 GameplayState_OnButtonInteracted;
 
             _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
@@ -71,21 +71,9 @@ namespace Project.States
 
         private void GameplayState_OnButtonInteracted(ButtonInteractionType interactionType)
         {
-            if (interactionType == ButtonInteractionType.Movement)
+            if (interactionType == ButtonInteractionType.ToggleMovement)
             {
-                if (
-                    _localPlayer.Controller.CurrentState
-                    == PlayerController.PlayerState.MovingForward
-                )
-                {
-                    _localPlayer.Controller.CurrentState = PlayerController.PlayerState.Idle;
-                }
-                else
-                {
-                    _localPlayer.Controller.CurrentState = PlayerController
-                        .PlayerState
-                        .MovingForward;
-                }
+                _localPlayer.LocalController.IsMoving = !_localPlayer.LocalController.IsMoving;
             }
             else if (interactionType == ButtonInteractionType.Shutdown)
             {
@@ -94,6 +82,12 @@ namespace Project.States
             else if (interactionType == ButtonInteractionType.HideActiveHandItem)
             {
                 _inventoryManager.TryHideActiveHandItemServerRpc();
+            }
+            else if (interactionType == ButtonInteractionType.ToggleCrouch)
+            {
+                _localPlayer.LocalController.IsCrouching = !_localPlayer
+                    .LocalController
+                    .IsCrouching;
             }
         }
 

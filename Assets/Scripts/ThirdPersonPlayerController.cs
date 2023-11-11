@@ -35,9 +35,14 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
         _body.transform.localEulerAngles = angles;
     }
 
-    public void SetIsMoving(bool isMoving)
+    public void SetIsMoving(bool active)
     {
-        _animator.SetBool("IsMoving", isMoving);
+        _animator.SetBool("IsMoving", active);
+    }
+
+    public void SetIsCrouching(bool active)
+    {
+        _animator.SetBool("IsCrouching", active);
     }
 
     public void SetHandActiveItem(EInventoryItemType type)

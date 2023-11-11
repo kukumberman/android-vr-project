@@ -8,9 +8,6 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     public static event Action<NetworkPlayerController> OnLocalPlayerSpawned;
 
     [SerializeField]
-    private PlayerController _localPlayerController;
-
-    [SerializeField]
     private FirstPersonPlayerController _firstPersonController;
 
     [SerializeField]
@@ -40,6 +37,12 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         NetworkVariableWritePermission.Owner
     );
 
+    private NetworkVariable<bool> _isCrouching = new NetworkVariable<bool>(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+    );
+
     private NetworkVariable<FixedString32Bytes> _inventoryRawString =
         new("", NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
 
@@ -54,28 +57,35 @@ public sealed class NetworkPlayerController : NetworkBehaviour
 
     public NetworkVariable<EInventoryItemType> HandActiveItem => _handActiveItem;
 
-    public PlayerController Controller => _localPlayerController;
+    public FirstPersonPlayerController LocalController => _firstPersonController;
 
     private void Awake()
     {
-        _localPlayerController.AutoUpdate = false;
+        _firstPersonController.Locomotion.AutoUpdate = false;
     }
 
     private void Update()
     {
         if (IsOwner)
         {
-            _localPlayerController.ProcessUpdate();
+            _firstPersonController.Locomotion.ProcessUpdate();
 
-            _bodyYawAngle.Value = _localPlayerController.BodyYawAngle;
-            _positionLookAt.Value = _localPlayerController.PositionLookAt;
-            _isMoving.Value = _localPlayerController.IsMoving;
+            _bodyYawAngle.Value = _firstPersonController.BodyYawAngle;
+            _positionLookAt.Value = _firstPersonController.PositionLookAt;
+            _isMoving.Value = _firstPersonController.IsMoving;
+            _isCrouching.Value = _firstPersonController.IsCrouching;
         }
         else
         {
             _thirdPersonController.RotateBodyOvertime(_bodyYawAngle.Value);
             _thirdPersonController.HeadLookAtOvertime(_positionLookAt.Value);
             _thirdPersonController.SetIsMoving(_isMoving.Value);
+            _thirdPersonController.SetIsCrouching(_isCrouching.Value);
+
+            if (_isCrouching.Value != _firstPersonController.IsCrouching)
+            {
+                _firstPersonController.IsCrouching = _isCrouching.Value;
+            }
         }
     }
 

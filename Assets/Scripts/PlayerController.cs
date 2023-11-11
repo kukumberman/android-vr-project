@@ -8,12 +8,6 @@ public class PlayerController : MonoBehaviour
         AndroidVR,
     }
 
-    public enum PlayerState
-    {
-        Idle,
-        MovingForward,
-    }
-
     public bool AutoUpdate;
 
     [SerializeField]
@@ -49,23 +43,32 @@ public class PlayerController : MonoBehaviour
     private float _targetBodyAngle;
     private float _currentBodyAngle;
 
-    private PlayerState _currentState;
-
-    public PlayerState CurrentState
-    {
-        get => _currentState;
-        set => _currentState = value;
-    }
-
-    public float HeadPitchAngle => _cameraController.PitchAngle;
-
-    public float HeadYawAngle => _cameraController.YawAngle;
+    private bool _isMoving;
+    private bool _isCrouching;
 
     public float BodyYawAngle => _currentBodyAngle;
 
     public Vector3 PositionLookAt => _cameraController.Origin + _cameraController.Forward * 5;
 
-    public bool IsMoving => _currentState == PlayerState.MovingForward;
+    public bool IsMoving
+    {
+        get => _isMoving;
+        set => _isMoving = value;
+    }
+
+    public bool IsCrouching
+    {
+        get => _isCrouching;
+        set
+        {
+            _isCrouching = value;
+
+            // todo: values from config
+            _movement.SetColliderHeight(!_isCrouching ? 2 : 1.5f);
+            _movement.SetSpeed(!_isCrouching ? 2 : 0.75f);
+            _cameraController.SetCameraHeight(!_isCrouching ? 1.6f : 1.2f);
+        }
+    }
 
     private void Start()
     {
@@ -116,14 +119,14 @@ public class PlayerController : MonoBehaviour
     {
         ProcessMovementInput();
 
-        if (_currentState == PlayerState.MovingForward)
+        if (_isMoving)
         {
             _relativeMoveDirection.x = 0;
             _relativeMoveDirection.y = 1;
 
             ProcessFreeLookRotation();
         }
-        else if (_currentState == PlayerState.Idle)
+        else
         {
             _relativeMoveDirection.x = _moveInput.x;
             _relativeMoveDirection.y = _moveInput.y;

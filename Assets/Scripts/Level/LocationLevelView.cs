@@ -14,23 +14,27 @@ public sealed class LocationLevelView : MonoBehaviour
 
     public Transform[] SpawnPoints => _spawnPoints;
 
+    private NetworkObject _networkParentItemContainer;
+
+    private void Awake()
+    {
+        _networkParentItemContainer = _runtimeItemsContainer.GetComponent<NetworkObject>();
+
+        if (_networkParentItemContainer == null)
+        {
+            Debug.LogWarning(
+                "NetworkObject component is not attached to runtime container, skipping spawn",
+                this
+            );
+        }
+    }
+
     public void SpawnDynamicPickableItems(InventoryItemCollectionScriptableObject collection)
     {
         if (_runtimeItemsContainer.childCount > 0)
         {
             Debug.LogWarning(
                 "Child items are not allowed in runtime container, skipping spawn",
-                this
-            );
-            return;
-        }
-
-        var networkParent = _runtimeItemsContainer.GetComponent<NetworkObject>();
-
-        if (networkParent == null)
-        {
-            Debug.LogWarning(
-                "NetworkObject component is not attached to runtime container, skipping spawn",
                 this
             );
             return;
@@ -44,20 +48,11 @@ public sealed class LocationLevelView : MonoBehaviour
         {
             if (collection.TryGet(existingItems[i].ItemType, out var prefab))
             {
-                var item = Instantiate(
+                SpawnPickableItemAt(
                     prefab,
                     existingItems[i].transform.position,
                     existingItems[i].transform.rotation
                 );
-
-                var networkObject = item.GetComponent<NetworkObject>();
-
-                networkObject.Spawn(true);
-
-                if (!networkObject.TrySetParent(networkParent))
-                {
-                    Debug.LogWarning("Failied to parent network object", networkObject);
-                }
             }
         }
     }
@@ -68,6 +63,29 @@ public sealed class LocationLevelView : MonoBehaviour
         {
             var child = _runtimeItemsContainer.GetChild(i);
             child.GetComponent<NetworkObject>().Despawn();
+        }
+    }
+
+    public void SpawnPickableItemAt(
+        InventoryItemBehaviour prefab,
+        Vector3 position,
+        Quaternion rotation
+    )
+    {
+        if (_networkParentItemContainer == null)
+        {
+            return;
+        }
+
+        var item = Instantiate(prefab, position, rotation);
+
+        var networkObject = item.GetComponent<NetworkObject>();
+
+        networkObject.Spawn(true);
+
+        if (!networkObject.TrySetParent(_networkParentItemContainer))
+        {
+            Debug.LogWarning("Failied to parent network object", networkObject);
         }
     }
 }

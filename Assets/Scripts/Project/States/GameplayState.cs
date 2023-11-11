@@ -88,6 +88,10 @@ namespace Project.States
             {
                 _inventoryManager.TryHideActiveHandItemServerRpc();
             }
+            else if (interactionType == ButtonInteractionType.DropActiveHandItem)
+            {
+                _inventoryManager.TryDropActiveHandItemServerRpc();
+            }
             else if (interactionType == ButtonInteractionType.ToggleCrouch)
             {
                 _localPlayer.LocalController.IsCrouching = !_localPlayer

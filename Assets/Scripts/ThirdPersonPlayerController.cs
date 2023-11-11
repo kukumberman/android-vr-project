@@ -18,6 +18,8 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [SerializeField]
     private PlayerHandSlotBehaviour _handSlot;
 
+    public Vector3 Forward => _body.forward;
+
     public void HeadLookAtOvertime(Vector3 position)
     {
         var smoothPosition = Vector3.Lerp(

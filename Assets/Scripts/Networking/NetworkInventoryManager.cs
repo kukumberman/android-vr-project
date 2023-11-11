@@ -1,3 +1,4 @@
+using Injection;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -5,6 +6,9 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 {
     [SerializeField]
     private int _maxSlots = 6;
+
+    [Inject]
+    private InventoryItemCollectionScriptableObject _itemCollection;
 
     public string InitialInventoryRawString()
     {
@@ -139,6 +143,58 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
             networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
         }
+    }
+
+    [ServerRpc(RequireOwnership = false)]
+    public void TryDropActiveHandItemServerRpc(ServerRpcParams serverRpcParams = default)
+    {
+        var senderId = serverRpcParams.Receive.SenderClientId;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderId, out var networkClient))
+        {
+            return;
+        }
+
+        if (
+            !networkClient.PlayerObject.TryGetComponent<NetworkPlayerController>(
+                out var networkPlayer
+            )
+        )
+        {
+            return;
+        }
+
+        var item = networkPlayer.HandActiveItem.Value;
+
+        if (item == EInventoryItemType.None)
+        {
+            return;
+        }
+
+        if (!_itemCollection.TryGet(item, out var prefab))
+        {
+            Debug.LogWarning(
+                $"[Server]: TryDropActiveHandItemServerRpc failed, item not found {item}"
+            );
+
+            return;
+        }
+
+        var locationView = FindFirstObjectByType<LocationLevelView>();
+
+        if (locationView == null)
+        {
+            return;
+        }
+
+        var playerOrigin = networkPlayer.transform.position;
+        var playerForward = networkPlayer.Forward * 1;
+
+        var position = playerOrigin + Vector3.up * 1 + playerForward;
+        var rotation = Quaternion.identity;
+        locationView.SpawnPickableItemAt(prefab, position, rotation);
+
+        networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
     }
 
     [ServerRpc(RequireOwnership = false)]

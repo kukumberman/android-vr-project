@@ -11,6 +11,7 @@ public enum ButtonInteractionType
     ToggleCrouch,
     Shutdown,
     HideActiveHandItem,
+    DropActiveHandItem,
 }
 
 public class PlayerInteractionBehaviour : MonoBehaviour

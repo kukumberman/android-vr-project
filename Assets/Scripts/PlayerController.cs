@@ -70,6 +70,8 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public Vector3 Forward => _body.forward;
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Confined;

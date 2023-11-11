@@ -59,6 +59,9 @@ public sealed class NetworkPlayerController : NetworkBehaviour
 
     public FirstPersonPlayerController LocalController => _firstPersonController;
 
+    public Vector3 Forward =>
+        IsLocalPlayer ? _firstPersonController.Forward : _thirdPersonController.Forward;
+
     private void Awake()
     {
         _firstPersonController.Locomotion.AutoUpdate = false;

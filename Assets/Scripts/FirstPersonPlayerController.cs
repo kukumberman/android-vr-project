@@ -43,6 +43,8 @@ public sealed class FirstPersonPlayerController : MonoBehaviour
 
     public PlayerInteractionBehaviour Interaction => _interaction;
 
+    public Vector3 Forward => _locomotion.Forward;
+
     public void UpdateInventory(IInventory inventory)
     {
         _inventoryView.UpdateVisual(inventory.Items);

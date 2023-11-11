@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum ButtonInteractionType
@@ -37,10 +38,15 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private PointerRaycastController _pointerRaycaster;
     private FirstPersonPlayerController _firstPersonController;
 
+    private List<PlayerInteractableButtonBehaviour> _allButtons = new();
+
     private void Awake()
     {
         _pointerRaycaster = FindFirstObjectByType<PointerRaycastController>();
         _firstPersonController = GetComponent<FirstPersonPlayerController>();
+
+        _allButtons.AddRange(_mainButtons);
+        _allButtons.AddRange(_inventoryButtons);
     }
 
     private void OnEnable()
@@ -48,6 +54,11 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         _pointerRaycaster.OnPointerEnterEvent += PointerRaycaster_OnPointerEnterEvent;
         _pointerRaycaster.OnPointerExitEvent += PointerRaycaster_OnPointerExitEvent;
         _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
+
+        for (int i = 0; i < _allButtons.Count; i++)
+        {
+            _allButtons[i].OnClick += PlayerInteractableButtonBehaviour_OnClick;
+        }
     }
 
     private void OnDisable()
@@ -55,6 +66,11 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         _pointerRaycaster.OnPointerEnterEvent -= PointerRaycaster_OnPointerEnterEvent;
         _pointerRaycaster.OnPointerExitEvent -= PointerRaycaster_OnPointerExitEvent;
         _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
+
+        for (int i = 0; i < _allButtons.Count; i++)
+        {
+            _allButtons[i].OnClick -= PlayerInteractableButtonBehaviour_OnClick;
+        }
     }
 
     private void Start()
@@ -65,46 +81,12 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         PlayHandAnimationBasedOnActiveItem();
     }
 
-    public void ButtonMovementAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.ToggleMovement);
-    }
-
-    public void ButtonCrouchAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.ToggleCrouch);
-    }
-
-    public void ButtonShutdownAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.Shutdown);
-    }
-
-    public void ButtonOpenInventoryAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.InventoryOpen);
-
-        OpenInventory();
-    }
-
-    public void ButtonCloseInventoryAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.InventoryClose);
-
-        CloseInventory();
-    }
-
-    public void ButtonHideActiveHandItemAction()
-    {
-        OnButtonInteracted.SafeInvoke(ButtonInteractionType.HideActiveHandItem);
-    }
-
-    private void OpenInventory()
+    public void OpenInventory()
     {
         StartCoroutine(OpenInventoryCoroutine());
     }
 
-    private void CloseInventory()
+    public void CloseInventory()
     {
         StartCoroutine(CloseInventoryCoroutine());
     }
@@ -135,6 +117,24 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         {
             buttons[i].SetActive(active, immediately);
         }
+    }
+
+    private void PlayerInteractableButtonBehaviour_OnClick(PlayerInteractableButtonBehaviour sender)
+    {
+        OnButtonInteracted.SafeInvoke(sender.InteractionType);
+    }
+
+    public PlayerInteractableButtonBehaviour GetButtonByType(ButtonInteractionType type)
+    {
+        for (int i = 0; i < _allButtons.Count; i++)
+        {
+            if (_allButtons[i].InteractionType == type)
+            {
+                return _allButtons[i];
+            }
+        }
+
+        return null;
     }
 
     private void PointerRaycaster_OnPointerEnterEvent()

@@ -104,7 +104,7 @@ GameObject:
   - component: {fileID: 5879537043400996229}
   - component: {fileID: 6011444957625328728}
   m_Layer: 0
-  m_Name: Movement Quad
+  m_Name: ToggleMovement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -221,9 +221,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonMovementAction
+      - m_Target: {fileID: 6011444957625328728}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -245,6 +245,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 2
+  _meshes:
+  - {fileID: -7894570642574760720, guid: 1be4fb2c139e6ea409978aec82b4298c, type: 3}
+  - {fileID: -3416825120166369660, guid: 1be4fb2c139e6ea409978aec82b4298c, type: 3}
 --- !u!1 &197940872332921122
 GameObject:
   m_ObjectHideFlags: 0
@@ -3743,7 +3747,7 @@ GameObject:
   - component: {fileID: 3558750259338237167}
   - component: {fileID: 2778824161702099231}
   m_Layer: 0
-  m_Name: Crouch Quad
+  m_Name: ToggleCrouch
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3860,9 +3864,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonCrouchAction
+      - m_Target: {fileID: 2778824161702099231}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3884,6 +3888,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 3
+  _meshes: []
 --- !u!1 &5547314583298447325
 GameObject:
   m_ObjectHideFlags: 0
@@ -4247,7 +4253,7 @@ GameObject:
   - component: {fileID: 1888472099129025956}
   - component: {fileID: 2462637880700411871}
   m_Layer: 0
-  m_Name: Shutdown Quad
+  m_Name: Shutdown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4364,9 +4370,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonShutdownAction
+      - m_Target: {fileID: 2462637880700411871}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4388,6 +4394,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 4
+  _meshes: []
 --- !u!1 &5740419088605796049
 GameObject:
   m_ObjectHideFlags: 0
@@ -5169,7 +5177,7 @@ GameObject:
   - component: {fileID: 7937955311356366924}
   - component: {fileID: 5027200170371137728}
   m_Layer: 0
-  m_Name: Inventory Quad
+  m_Name: InventoryOpen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5286,9 +5294,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonOpenInventoryAction
+      - m_Target: {fileID: 5027200170371137728}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5310,6 +5318,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 0
+  _meshes: []
 --- !u!1 &7616437362998259882
 GameObject:
   m_ObjectHideFlags: 0
@@ -5610,7 +5620,7 @@ GameObject:
   - component: {fileID: 8149878528020238408}
   - component: {fileID: 2703812343474511749}
   m_Layer: 0
-  m_Name: Close Inventory Quad
+  m_Name: InventoryClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5727,9 +5737,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonCloseInventoryAction
+      - m_Target: {fileID: 2703812343474511749}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5751,6 +5761,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 1
+  _meshes: []
 --- !u!1 &8115490031023239899
 GameObject:
   m_ObjectHideFlags: 0
@@ -5942,7 +5954,7 @@ GameObject:
   - component: {fileID: 929901420624863027}
   - component: {fileID: 1234395545929357845}
   m_Layer: 0
-  m_Name: Put Item Back to Inventory Quad
+  m_Name: HideActiveHandItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6059,9 +6071,9 @@ MonoBehaviour:
   PointerDone:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1432213111571098118}
-        m_TargetAssemblyTypeName: PlayerInteractionBehaviour, Assembly-CSharp
-        m_MethodName: ButtonHideActiveHandItemAction
+      - m_Target: {fileID: 1234395545929357845}
+        m_TargetAssemblyTypeName: PlayerInteractableButtonBehaviour, Assembly-CSharp
+        m_MethodName: InvokeClickEvent
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -6083,6 +6095,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db71706da3a64f7468c7eb654e169f0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _type: 5
+  _meshes: []
 --- !u!1 &8731809236279265613
 GameObject:
   m_ObjectHideFlags: 0

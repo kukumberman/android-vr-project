@@ -1,11 +1,32 @@
+using System;
 using UnityEngine;
 using PrimeTween;
 
 public class PlayerInteractableButtonBehaviour : MonoBehaviour
 {
+    public event Action<PlayerInteractableButtonBehaviour> OnClick;
+
     private const float kTweenDuration = 0.5f;
 
+    [SerializeField]
+    private ButtonInteractionType _type;
+
+    [SerializeField]
+    private Mesh[] _meshes;
+
     private bool _activeState;
+
+    public ButtonInteractionType InteractionType => _type;
+
+    public void InvokeClickEvent()
+    {
+        OnClick.SafeInvoke(this);
+    }
+
+    public void UpdateVisualByIndex(int index)
+    {
+        GetComponent<MeshFilter>().mesh = _meshes[index];
+    }
 
     public void SetActive(bool active, bool immediately)
     {

@@ -74,6 +74,11 @@ namespace Project.States
             if (interactionType == ButtonInteractionType.ToggleMovement)
             {
                 _localPlayer.LocalController.IsMoving = !_localPlayer.LocalController.IsMoving;
+                var idx = _localPlayer.LocalController.IsMoving ? 1 : 0;
+                var interaction = _localPlayer.LocalController.Interaction;
+                interaction
+                    .GetButtonByType(ButtonInteractionType.ToggleMovement)
+                    .UpdateVisualByIndex(idx);
             }
             else if (interactionType == ButtonInteractionType.Shutdown)
             {
@@ -88,6 +93,14 @@ namespace Project.States
                 _localPlayer.LocalController.IsCrouching = !_localPlayer
                     .LocalController
                     .IsCrouching;
+            }
+            else if (interactionType == ButtonInteractionType.InventoryOpen)
+            {
+                _localPlayer.LocalController.Interaction.OpenInventory();
+            }
+            else if (interactionType == ButtonInteractionType.InventoryClose)
+            {
+                _localPlayer.LocalController.Interaction.CloseInventory();
             }
         }
 

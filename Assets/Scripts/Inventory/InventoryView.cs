@@ -5,6 +5,9 @@ using UnityEngine;
 public sealed class InventoryView : MonoBehaviour
 {
     [SerializeField]
+    private bool _isInteractable;
+
+    [SerializeField]
     private Transform[] _slots;
 
     [Header("Debug")]
@@ -92,6 +95,11 @@ public sealed class InventoryView : MonoBehaviour
         instance.FixMe_SlotIndex = index;
         _existingItems[index] = instance;
         instance.transform.localPosition = Vector3.zero;
+
+        if (!_isInteractable)
+        {
+            FixMe_DisableInteraction(instance);
+        }
     }
 
     private void ClearAt(int index)
@@ -100,6 +108,25 @@ public sealed class InventoryView : MonoBehaviour
         {
             Destroy(_existingItems[index].gameObject);
             _existingItems[index] = null;
+        }
+    }
+
+    private void FixMe_DisableInteraction(InventoryItemBehaviour instance)
+    {
+        var componentTypesToDestroy = new System.Type[]
+        {
+            typeof(Collider),
+            typeof(PointerInteractableBehaviour),
+            typeof(Unity.Netcode.NetworkObject),
+            typeof(PlayerHandInteractableModifier),
+        };
+
+        for (int i = 0; i < componentTypesToDestroy.Length; i++)
+        {
+            if (instance.TryGetComponent(componentTypesToDestroy[i], out var component))
+            {
+                Destroy(component);
+            }
         }
     }
 }

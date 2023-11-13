@@ -10,9 +10,12 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
     [Inject]
     private InventoryItemCollectionScriptableObject _itemCollection;
 
-    public string InitialInventoryRawString()
+    public PlayerInventory CreateEmptyInventory()
     {
-        return InventoryHelper.ToRawString(InventoryHelper.FromRawString("001230", _maxSlots));
+        var largeCapacity = 2;
+        var smallCapacity = _maxSlots - largeCapacity;
+        var inventory = new PlayerInventory(largeCapacity, smallCapacity);
+        return inventory;
     }
 
     [ServerRpc(RequireOwnership = false)]
@@ -50,17 +53,14 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             return;
         }
 
-        var inventory = InventoryHelper.FromRawString(
-            networkPlayer.InventoryRawString.Value.ToString(),
-            _maxSlots
-        );
+        var inventory = FromRawEnumList(networkPlayer.InventoryItems);
 
         if (!inventory.Add(inventoryItem.ItemType))
         {
             return;
         }
 
-        networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+        FillListFromInventory(inventory, networkPlayer.InventoryItems);
 
         networkObject.Despawn();
     }
@@ -84,10 +84,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             return;
         }
 
-        var inventory = InventoryHelper.FromRawString(
-            networkPlayer.InventoryRawString.Value.ToString(),
-            _maxSlots
-        );
+        var inventory = FromRawEnumList(networkPlayer.InventoryItems);
 
         var itemType = inventory.ItemAt(slotIndex);
 
@@ -103,7 +100,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             inventory.Add(handItem);
         }
 
-        networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+        FillListFromInventory(inventory, networkPlayer.InventoryItems);
         networkPlayer.HandActiveItem.Value = itemType;
     }
 
@@ -133,14 +130,11 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
 
         var itemType = networkPlayer.HandActiveItem.Value;
 
-        var inventory = InventoryHelper.FromRawString(
-            networkPlayer.InventoryRawString.Value.ToString(),
-            _maxSlots
-        );
+        var inventory = FromRawEnumList(networkPlayer.InventoryItems);
 
         if (inventory.Add(itemType))
         {
-            networkPlayer.InventoryRawString.Value = InventoryHelper.ToRawString(inventory);
+            FillListFromInventory(inventory, networkPlayer.InventoryItems);
             networkPlayer.HandActiveItem.Value = EInventoryItemType.None;
         }
     }
@@ -250,53 +244,45 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
             }
         }
     }
-}
 
-public static class InventoryHelper
-{
-    public static void FromRawString(IInventory existingInventory, string str, int length)
+    public PlayerInventory FromRawEnumList(NetworkList<byte> list)
     {
-        if (str == null)
-        {
-            str = "";
-        }
+        var inventory = CreateEmptyInventory();
 
-        var items = new EInventoryItemType[length];
-
-        for (int i = 0; i < items.Length; i++)
+        for (int i = 0, length = list.Count; i < length; i++)
         {
-            if (i < str.Length)
+            var item = (EInventoryItemType)list[i];
+            if (item == EInventoryItemType.None)
             {
-                if (byte.TryParse(str[i].ToString(), out var result))
-                {
-                    items[i] = (EInventoryItemType)result;
-                }
+                continue;
+            }
+
+            var result = inventory.Add(item);
+            if (!result)
+            {
+                Debug.LogWarning("This should never happen");
             }
         }
 
-        existingInventory.Items = items;
+        return inventory;
     }
 
-    public static string ToRawString(IInventory inventory)
+    public static void FillListFromInventory(PlayerInventory inventory, NetworkList<byte> list)
     {
-        var sb = new System.Text.StringBuilder(inventory.Length);
-
-        for (int i = 0; i < inventory.Length; i++)
+        var difference = inventory.Length - list.Count;
+        for (int i = 0; i < difference; i++)
         {
-            var symbol = ((byte)inventory.ItemAt(i)).ToString();
-
-            sb.Append(symbol);
+            var value = (byte)EInventoryItemType.None;
+            list.Add(value);
         }
 
-        return sb.ToString();
-    }
-
-    public static PlayerInventory FromRawString(string str, int length)
-    {
-        var largeCapacity = 2;
-        var smallCapacity = length - largeCapacity;
-        var inventory = new PlayerInventory(largeCapacity, smallCapacity);
-        FromRawString(inventory, str, length);
-        return inventory;
+        for (int i = 0, length = inventory.Length; i < length; i++)
+        {
+            var value = (byte)inventory.ItemAt(i);
+            if (list[i] != value)
+            {
+                list[i] = value;
+            }
+        }
     }
 }

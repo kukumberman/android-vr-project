@@ -43,8 +43,7 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         NetworkVariableWritePermission.Owner
     );
 
-    private NetworkVariable<FixedString32Bytes> _inventoryRawString =
-        new("", NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+    private NetworkList<byte> _rawInventoryItems = null;
 
     private NetworkVariable<EInventoryItemType> _handActiveItem =
         new(
@@ -53,7 +52,10 @@ public sealed class NetworkPlayerController : NetworkBehaviour
             NetworkVariableWritePermission.Server
         );
 
-    public NetworkVariable<FixedString32Bytes> InventoryRawString => _inventoryRawString;
+    private NetworkVariable<bool> _backpackState =
+        new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+    public NetworkList<byte> InventoryItems => _rawInventoryItems;
 
     public NetworkVariable<EInventoryItemType> HandActiveItem => _handActiveItem;
 
@@ -62,9 +64,18 @@ public sealed class NetworkPlayerController : NetworkBehaviour
     public Vector3 Forward =>
         IsLocalPlayer ? _firstPersonController.Forward : _thirdPersonController.Forward;
 
+    private NetworkInventoryManager _inventoryManager;
+
     private void Awake()
     {
+        _inventoryManager = FindFirstObjectByType<NetworkInventoryManager>();
+
         _firstPersonController.Locomotion.AutoUpdate = false;
+        _rawInventoryItems = new(
+            null,
+            NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Server
+        );
     }
 
     private void Update()
@@ -105,28 +116,47 @@ public sealed class NetworkPlayerController : NetworkBehaviour
             OnLocalPlayerSpawned.SafeInvoke(this);
         }
 
-        _inventoryRawString.OnValueChanged += OnInventoryRawString_ValueChanged;
+        _rawInventoryItems.OnListChanged += Items_OnListChanged;
         _handActiveItem.OnValueChanged += OnCurrentItemInHand_ValueChanged;
+        _backpackState.OnValueChanged += Backpack_OnValueChanged;
+
+        SyncHand();
+        SyncInventory();
+        SyncBackpackImmediately();
     }
 
     public override void OnNetworkDespawn()
     {
-        _inventoryRawString.OnValueChanged -= OnInventoryRawString_ValueChanged;
+        _rawInventoryItems.OnListChanged -= Items_OnListChanged;
         _handActiveItem.OnValueChanged -= OnCurrentItemInHand_ValueChanged;
+        _backpackState.OnValueChanged -= Backpack_OnValueChanged;
     }
 
-    private void OnInventoryRawString_ValueChanged(
-        FixedString32Bytes prev,
-        FixedString32Bytes current
-    )
+    public void ChangeBackpackState(bool isOpen)
     {
-        SyncFirstPersonInventory();
+        _backpackState.Value = isOpen;
+    }
+
+    private void Items_OnListChanged(NetworkListEvent<byte> changeEvent)
+    {
+        // Dima: event is called for each modification, its a little bit overhead to sync inventory each time
+        SyncInventory();
     }
 
     private void OnCurrentItemInHand_ValueChanged(
         EInventoryItemType prev,
         EInventoryItemType current
     )
+    {
+        SyncHand();
+    }
+
+    private void Backpack_OnValueChanged(bool prev, bool current)
+    {
+        SyncBackpack();
+    }
+
+    private void SyncHand()
     {
         if (IsOwner)
         {
@@ -138,10 +168,33 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         }
     }
 
-    private void SyncFirstPersonInventory()
+    private void SyncInventory()
     {
-        var str = _inventoryRawString.Value.ToString();
-        var inventory = InventoryHelper.FromRawString(str, str.Length);
-        _firstPersonController.UpdateInventory(inventory);
+        var inventory = _inventoryManager.FromRawEnumList(_rawInventoryItems);
+
+        if (IsOwner)
+        {
+            _firstPersonController.UpdateInventory(inventory);
+        }
+        else
+        {
+            _thirdPersonController.UpdateInventory(inventory);
+        }
+    }
+
+    private void SyncBackpack()
+    {
+        if (!IsOwner)
+        {
+            _thirdPersonController.ChangeBackpackState(_backpackState.Value);
+        }
+    }
+
+    private void SyncBackpackImmediately()
+    {
+        if (!IsOwner)
+        {
+            _thirdPersonController.ChangeBackpackStateImmediately(_backpackState.Value);
+        }
     }
 }

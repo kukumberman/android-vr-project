@@ -18,6 +18,12 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     [SerializeField]
     private PlayerHandSlotBehaviour _handSlot;
 
+    [SerializeField]
+    private InventoryView _inventoryView;
+
+    [SerializeField]
+    private BackpackBehaviour _backpack;
+
     public Vector3 Forward => _body.forward;
 
     public void HeadLookAtOvertime(Vector3 position)
@@ -50,5 +56,34 @@ public sealed class ThirdPersonPlayerController : MonoBehaviour
     public void SetHandActiveItem(EInventoryItemType type)
     {
         _handSlot.SetActiveItem(type);
+    }
+
+    public void UpdateInventory(IInventory inventory)
+    {
+        _inventoryView.UpdateVisual(inventory.Items);
+    }
+
+    public void ChangeBackpackState(bool isOpen)
+    {
+        if (isOpen)
+        {
+            _backpack.Open();
+        }
+        else
+        {
+            _backpack.Close();
+        }
+    }
+
+    public void ChangeBackpackStateImmediately(bool isOpen)
+    {
+        if (isOpen)
+        {
+            _backpack.OpenImmediately();
+        }
+        else
+        {
+            _backpack.CloseImmediately();
+        }
     }
 }

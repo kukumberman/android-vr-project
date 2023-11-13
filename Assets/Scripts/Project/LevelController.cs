@@ -125,6 +125,8 @@ public class LevelController : MonoBehaviour
         networkObject.SpawnAsPlayerObject(clientId, true);
 
         var networkPlayer = playerGameObject.GetComponent<NetworkPlayerController>();
-        networkPlayer.InventoryRawString.Value = _inventoryManager.InitialInventoryRawString();
+
+        var inventory = _inventoryManager.CreateEmptyInventory();
+        NetworkInventoryManager.FillListFromInventory(inventory, networkPlayer.InventoryItems);
     }
 }

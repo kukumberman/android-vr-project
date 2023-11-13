@@ -11,7 +11,7 @@ public sealed class PlayerHandSlotBehaviour : MonoBehaviour
     private GameObject _currentItemInHand;
     private EInventoryItemType _currentHandItemType;
 
-    private void Start()
+    private void Awake()
     {
         _itemCollection = Context.Current.Get<InventoryItemCollectionScriptableObject>();
     }

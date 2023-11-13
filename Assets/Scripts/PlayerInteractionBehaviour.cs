@@ -28,7 +28,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private PlayerInteractableButtonBehaviour[] _inventoryButtons;
 
     [SerializeField]
-    private Animator _backpackAnimator;
+    private BackpackBehaviour _backpack;
 
     [SerializeField]
     private float _waitDelayBeforeFullyOpened = 1;
@@ -95,7 +95,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private IEnumerator OpenInventoryCoroutine()
     {
         ButtonGroupSetActive(_mainButtons, false);
-        _backpackAnimator.SetTrigger("Open Trigger");
+        _backpack.Open();
         yield return new WaitForSeconds(_waitDelayBeforeFullyOpened);
         ButtonGroupSetActive(_inventoryButtons, true);
     }
@@ -103,7 +103,7 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private IEnumerator CloseInventoryCoroutine()
     {
         ButtonGroupSetActive(_inventoryButtons, false);
-        _backpackAnimator.SetTrigger("Close Trigger");
+        _backpack.Close();
         yield return new WaitForSeconds(_waitDelayBeforeFullyClosed);
         ButtonGroupSetActive(_mainButtons, true);
     }

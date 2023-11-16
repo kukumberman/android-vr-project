@@ -115,6 +115,10 @@ public sealed class NetworkPlayerController : NetworkBehaviour
         {
             OnLocalPlayerSpawned.SafeInvoke(this);
         }
+        else
+        {
+            GetComponent<CharacterController>().enabled = false;
+        }
 
         _rawInventoryItems.OnListChanged += Items_OnListChanged;
         _handActiveItem.OnValueChanged += OnCurrentItemInHand_ValueChanged;

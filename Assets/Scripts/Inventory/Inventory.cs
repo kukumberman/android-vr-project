@@ -13,11 +13,15 @@ public enum EInventoryItemType : byte
 
 public interface IInventory
 {
-    EInventoryItemType[] Items { get; set; }
+    EInventoryItemType[] Items { get; }
 
     int Length { get; }
 
     bool Add(EInventoryItemType item);
+
+    bool Add(EInventoryItemType item, int startIndex);
+
+    bool Add(EInventoryItemType item, int startIndex, int endIndex);
 
     bool RemoveAt(int index);
 
@@ -26,6 +30,8 @@ public interface IInventory
     int IndexOf(EInventoryItemType item);
 
     EInventoryItemType ItemAt(int index);
+
+    void SetItemAt(int index, EInventoryItemType item);
 }
 
 public class Inventory : IInventory
@@ -37,7 +43,6 @@ public class Inventory : IInventory
     public EInventoryItemType[] Items
     {
         get => _items;
-        set => _items = value;
     }
 
     public int Length => _items.Length;
@@ -54,12 +59,27 @@ public class Inventory : IInventory
 
     public bool Add(EInventoryItemType item)
     {
+        return Add(item, 0, _items.Length);
+    }
+
+    public bool Add(EInventoryItemType item, int startIndex)
+    {
+        return Add(item, startIndex, _items.Length);
+    }
+
+    public bool Add(EInventoryItemType item, int startIndex, int endIndex)
+    {
         if (item == EInventoryItemType.None)
         {
             return false;
         }
 
-        for (int i = 0; i < _items.Length; i++)
+        if (startIndex < 0 || startIndex >= _items.Length)
+        {
+            return false;
+        }
+
+        for (int i = startIndex; i < endIndex; i++)
         {
             if (_items[i] == EInventoryItemType.None)
             {
@@ -139,6 +159,11 @@ public class Inventory : IInventory
         return _items[index];
     }
 
+    public void SetItemAt(int index, EInventoryItemType item)
+    {
+        _items[index] = item;
+    }
+
     private void DispatchChangedEvent()
     {
         OnInventoryChanged?.Invoke();
@@ -153,89 +178,73 @@ public class PlayerInventory : IInventory
         EInventoryItemType.Pickaxe,
     };
 
-    private Inventory _largeInventory;
-    private Inventory _smallInventory;
+    private Inventory _inventory;
 
     public EInventoryItemType[] Items
     {
-        get
-        {
-            var list = new List<EInventoryItemType>();
-            list.AddRange(_largeInventory.Items);
-            list.AddRange(_smallInventory.Items);
-            return list.ToArray();
-        }
-        set
-        {
-            var array = value;
-            var large = new EInventoryItemType[_largeInventory.Length];
-            var small = new EInventoryItemType[_smallInventory.Length];
-
-            Array.Copy(array, 0, large, 0, large.Length);
-            Array.Copy(array, large.Length, small, 0, small.Length);
-
-            _largeInventory.Items = large;
-            _smallInventory.Items = small;
-        }
+        get => _inventory.Items;
     }
 
-    public int Length => _largeInventory.Length + _smallInventory.Length;
+    public int Length => _inventory.Length;
+
+    private readonly int _largeCapacity;
 
     public PlayerInventory(int largeCapacity, int smallCapacity)
     {
-        _largeInventory = new Inventory(largeCapacity);
-        _smallInventory = new Inventory(smallCapacity);
+        _largeCapacity = largeCapacity;
+
+        _inventory = new Inventory(largeCapacity + smallCapacity);
     }
 
     public bool Add(EInventoryItemType item)
     {
+        return Add(item, 0, _inventory.Items.Length);
+    }
+
+    public bool Add(EInventoryItemType item, int startIndex)
+    {
+        return Add(item, startIndex, _inventory.Items.Length);
+    }
+
+    public bool Add(EInventoryItemType item, int startIndex, int endIndex)
+    {
         if (DefinedLargeItems.Contains(item))
         {
-            return _largeInventory.Add(item);
+            if (startIndex >= 0 && startIndex < _largeCapacity)
+            {
+                return _inventory.Add(item, startIndex, _largeCapacity);
+            }
+            else
+            {
+                return false;
+            }
         }
 
-        return _smallInventory.Add(item);
+        return _inventory.Add(item, _largeCapacity, endIndex);
     }
 
     public bool Contains(EInventoryItemType item)
     {
-        if (DefinedLargeItems.Contains(item))
-        {
-            return _largeInventory.Contains(item);
-        }
-
-        return _smallInventory.Contains(item);
+        return _inventory.Contains(item);
     }
 
     public int IndexOf(EInventoryItemType item)
     {
-        if (DefinedLargeItems.Contains(item))
-        {
-            return _largeInventory.IndexOf(item);
-        }
-
-        return _smallInventory.IndexOf(item);
+        return _inventory.IndexOf(item);
     }
 
     public EInventoryItemType ItemAt(int index)
     {
-        if (index >= 0 && index < _largeInventory.Length)
-        {
-            return _largeInventory.ItemAt(index);
-        }
-
-        var idx = index - _largeInventory.Length;
-        return _smallInventory.ItemAt(idx);
+        return _inventory.ItemAt(index);
     }
 
     public bool RemoveAt(int index)
     {
-        if (index >= 0 && index < _largeInventory.Length)
-        {
-            return _largeInventory.RemoveAt(index);
-        }
+        return _inventory.RemoveAt(index);
+    }
 
-        var idx = index - _largeInventory.Length;
-        return _smallInventory.RemoveAt(idx);
+    public void SetItemAt(int index, EInventoryItemType item)
+    {
+        _inventory.SetItemAt(index, item);
     }
 }

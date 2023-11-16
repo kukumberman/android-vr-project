@@ -257,11 +257,7 @@ public sealed class NetworkInventoryManager : NetworkBehaviour
                 continue;
             }
 
-            var result = inventory.Add(item);
-            if (!result)
-            {
-                Debug.LogWarning("This should never happen");
-            }
+            inventory.SetItemAt(i, item);
         }
 
         return inventory;

@@ -93,8 +93,8 @@ public sealed class RadialMenuView : MonoBehaviour
     {
         if (_isParallaxActive)
         {
-            // todo: use proper direction (same issue was in RadialMenuController)
             var direction = _parallaxLookPosition - _parallaxOrigin.transform.position;
+            direction = _parallaxOrigin.InverseTransformDirection(direction);
             direction.Normalize();
 
             _targetEulerAngles.x = direction.y * _parallaxMagnitude;

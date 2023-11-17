@@ -1,15 +1,16 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class RadialMenuView : MonoBehaviour
 {
-    [SerializeField]
-    private int _count;
-
     [SerializeField]
     private RadialMenuItemView _itemPrefab;
 
     [SerializeField]
     private Transform _contentParent;
+
+    [SerializeField]
+    private Text _txtDescription;
 
     [Header("Radius")]
     [SerializeField]
@@ -42,13 +43,6 @@ public sealed class RadialMenuView : MonoBehaviour
     public float InnerRadius => _innerRadius;
     public float OuterRadius => _outerRadius;
 
-    private void Start()
-    {
-        _contentParent.DestroyChildrens();
-
-        CreateItems();
-    }
-
     private void Update()
     {
         HandleParallaxRotation();
@@ -64,15 +58,17 @@ public sealed class RadialMenuView : MonoBehaviour
         _parallaxLookPosition = point;
     }
 
-    private void CreateItems()
+    public void CreateItems(int count)
     {
-        _items = new RadialMenuItemView[_count];
+        _contentParent.DestroyChildrens();
 
-        _angleStep = 360f / _count;
+        _items = new RadialMenuItemView[count];
+
+        _angleStep = 360f / count;
 
         var halfStep = _angleStep * 0.5f;
 
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < count; i++)
         {
             var item = Instantiate(_itemPrefab, _contentParent);
             var angle = i * _angleStep;
@@ -83,10 +79,18 @@ public sealed class RadialMenuView : MonoBehaviour
             angle += halfStep;
 
             angle = -angle;
-            item.transform.rotation = Quaternion.AngleAxis(angle, Vector3.forward);
+            item.SetRotationAngle(angle);
 
             _items[i] = item;
         }
+    }
+
+    public void DisplayActiveItem(ERadialMenuActionType type)
+    {
+        var active = type != ERadialMenuActionType.None;
+        _txtDescription.gameObject.SetActive(active);
+
+        _txtDescription.text = type.ToString();
     }
 
     private void HandleParallaxRotation()

@@ -1,7 +1,20 @@
+using System;
 using UnityEngine;
+
+public enum ERadialMenuActionType
+{
+    None,
+    Menu,
+    ToggleCrouch,
+}
 
 public sealed class RadialMenuController : MonoBehaviour
 {
+    public event Action<ERadialMenuActionType> OnRadialMenuAction;
+
+    [SerializeField]
+    private ERadialMenuActionType[] _actions;
+
     [SerializeField]
     private RadialMenuView _view;
 
@@ -30,6 +43,27 @@ public sealed class RadialMenuController : MonoBehaviour
     private void Awake()
     {
         _pointerRaycaster = FindFirstObjectByType<PointerRaycastController>();
+    }
+
+    private void OnEnable()
+    {
+        _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
+    }
+
+    private void OnDisable()
+    {
+        _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
+
+        _pointerRaycaster.enabled = true;
+    }
+
+    private void Start()
+    {
+        _view.CreateItems(_actions.Length);
+
+        _view.DisplayActiveItem(ERadialMenuActionType.None);
+
+        UpdateItems();
     }
 
     private void Update()
@@ -153,7 +187,10 @@ public sealed class RadialMenuController : MonoBehaviour
     {
         if (!_isIntersecting)
         {
-            _view.Items[_selectedItemIndex].Deselect();
+            if (_actions[_selectedItemIndex] != ERadialMenuActionType.None)
+            {
+                _view.Items[_selectedItemIndex].Deselect();
+            }
 
             _selectedItemIndex = -1;
             _selectedItemIndexPreviousFrame = -1;
@@ -167,18 +204,25 @@ public sealed class RadialMenuController : MonoBehaviour
     {
         if (_selectedItemIndex != -1)
         {
-            _view.Items[_selectedItemIndex].Select();
+            if (_actions[_selectedItemIndex] != ERadialMenuActionType.None)
+            {
+                _view.Items[_selectedItemIndex].Select();
+            }
+
+            _view.DisplayActiveItem(_actions[_selectedItemIndex]);
         }
 
         if (_selectedItemIndexPreviousFrame != -1)
         {
-            _view.Items[_selectedItemIndexPreviousFrame].Deselect();
+            if (_actions[_selectedItemIndexPreviousFrame] != ERadialMenuActionType.None)
+            {
+                _view.Items[_selectedItemIndexPreviousFrame].Deselect();
+            }
         }
 
         if (_isHoverOverRadialItem)
         {
-            var item = _view.Items[_selectedItemIndex];
-            _pointerRaycaster.SetGazedObject(item.gameObject);
+            BeginGaze();
         }
     }
 
@@ -186,12 +230,40 @@ public sealed class RadialMenuController : MonoBehaviour
     {
         if (_isHoverOverRadialItem)
         {
-            var item = _view.Items[_selectedItemIndex];
-            _pointerRaycaster.SetGazedObject(item.gameObject);
+            BeginGaze();
         }
         else
         {
             _pointerRaycaster.SetGazedObject(null);
+        }
+    }
+
+    private void BeginGaze()
+    {
+        if (_actions[_selectedItemIndex] != ERadialMenuActionType.None)
+        {
+            var item = _view.Items[_selectedItemIndex];
+            _pointerRaycaster.SetGazedObject(item.gameObject);
+        }
+    }
+
+    private void UpdateItems()
+    {
+        for (int i = 0, length = _view.Items.Length; i < length; i++)
+        {
+            var item = _view.Items[i];
+            var action = _actions[i];
+
+            item.ActionType = action;
+            item.UpdateVisual(action.ToString());
+        }
+    }
+
+    private void PointerRaycaster_OnPointerDoneEvent()
+    {
+        if (_pointerRaycaster.GazedAtObject.TryGetComponent<RadialMenuItemView>(out var radialItem))
+        {
+            OnRadialMenuAction.SafeInvoke(radialItem.ActionType);
         }
     }
 

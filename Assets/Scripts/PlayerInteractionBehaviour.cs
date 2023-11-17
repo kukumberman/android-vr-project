@@ -8,15 +8,18 @@ public enum ButtonInteractionType
     InventoryOpen,
     InventoryClose,
     ToggleMovement,
-    ToggleCrouch,
-    Shutdown,
+    ToggleCrouch_NotUsed,
+    Shutdown_NotUsed,
     HideActiveHandItem,
     DropActiveHandItem,
+    OpenRadialMenu,
 }
 
 public class PlayerInteractionBehaviour : MonoBehaviour
 {
     public event Action<ButtonInteractionType> OnButtonInteracted;
+
+    public event Action<ERadialMenuActionType> OnRadialMenuAction;
 
     [SerializeField]
     private PlayerHandController _handController;
@@ -29,6 +32,9 @@ public class PlayerInteractionBehaviour : MonoBehaviour
 
     [SerializeField]
     private BackpackBehaviour _backpack;
+
+    [SerializeField]
+    private RadialMenuController _radialMenu;
 
     [SerializeField]
     private float _waitDelayBeforeFullyOpened = 1;
@@ -60,6 +66,8 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         {
             _allButtons[i].OnClick += PlayerInteractableButtonBehaviour_OnClick;
         }
+
+        _radialMenu.OnRadialMenuAction += RadialMenu_OnRadialMenuAction;
     }
 
     private void OnDisable()
@@ -72,6 +80,8 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         {
             _allButtons[i].OnClick -= PlayerInteractableButtonBehaviour_OnClick;
         }
+
+        _radialMenu.OnRadialMenuAction -= RadialMenu_OnRadialMenuAction;
     }
 
     private void Start()
@@ -80,6 +90,11 @@ public class PlayerInteractionBehaviour : MonoBehaviour
         ButtonGroupSetActive(_inventoryButtons, false, true);
 
         PlayHandAnimationBasedOnActiveItem();
+    }
+
+    public void SetActiveRadialMenu(bool active)
+    {
+        _radialMenu.gameObject.SetActive(active);
     }
 
     public void OpenInventory()
@@ -123,6 +138,11 @@ public class PlayerInteractionBehaviour : MonoBehaviour
     private void PlayerInteractableButtonBehaviour_OnClick(PlayerInteractableButtonBehaviour sender)
     {
         OnButtonInteracted.SafeInvoke(sender.InteractionType);
+    }
+
+    private void RadialMenu_OnRadialMenuAction(ERadialMenuActionType type)
+    {
+        OnRadialMenuAction.SafeInvoke(type);
     }
 
     public PlayerInteractableButtonBehaviour GetButtonByType(ButtonInteractionType type)

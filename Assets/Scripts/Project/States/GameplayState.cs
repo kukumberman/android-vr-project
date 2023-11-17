@@ -20,6 +20,8 @@ namespace Project.States
 
         private NetworkPlayerController _localPlayer;
 
+        private PlayerInteractionBehaviour _playerInteraction;
+
         public override void Initialize()
         {
             _level.ToggleMenuCamera(false);
@@ -46,16 +48,16 @@ namespace Project.States
 
         private void SubscribeToLocalPlayerEvents()
         {
-            _localPlayer.LocalController.Interaction.OnButtonInteracted +=
-                GameplayState_OnButtonInteracted;
+            _playerInteraction.OnButtonInteracted += GameplayState_OnButtonInteracted;
+            _playerInteraction.OnRadialMenuAction += Interaction_OnRadialMenuAction;
 
             _pointerRaycaster.OnPointerDoneEvent += PointerRaycaster_OnPointerDoneEvent;
         }
 
         private void UnsubscribeFromLocalPlayerEvents()
         {
-            _localPlayer.LocalController.Interaction.OnButtonInteracted -=
-                GameplayState_OnButtonInteracted;
+            _playerInteraction.OnButtonInteracted -= GameplayState_OnButtonInteracted;
+            _playerInteraction.OnRadialMenuAction -= Interaction_OnRadialMenuAction;
 
             _pointerRaycaster.OnPointerDoneEvent -= PointerRaycaster_OnPointerDoneEvent;
         }
@@ -66,6 +68,8 @@ namespace Project.States
         {
             _localPlayer = localPlayer;
 
+            _playerInteraction = _localPlayer.LocalController.Interaction;
+
             SubscribeToLocalPlayerEvents();
         }
 
@@ -75,14 +79,13 @@ namespace Project.States
             {
                 _localPlayer.LocalController.IsMoving = !_localPlayer.LocalController.IsMoving;
                 var idx = _localPlayer.LocalController.IsMoving ? 1 : 0;
-                var interaction = _localPlayer.LocalController.Interaction;
-                interaction
+                _playerInteraction
                     .GetButtonByType(ButtonInteractionType.ToggleMovement)
                     .UpdateVisualByIndex(idx);
             }
-            else if (interactionType == ButtonInteractionType.Shutdown)
+            else if (interactionType == ButtonInteractionType.OpenRadialMenu)
             {
-                _shutdownManager.GoToMenu();
+                _playerInteraction.SetActiveRadialMenu(true);
             }
             else if (interactionType == ButtonInteractionType.HideActiveHandItem)
             {
@@ -92,12 +95,6 @@ namespace Project.States
             {
                 _inventoryManager.TryDropActiveHandItemServerRpc();
             }
-            else if (interactionType == ButtonInteractionType.ToggleCrouch)
-            {
-                _localPlayer.LocalController.IsCrouching = !_localPlayer
-                    .LocalController
-                    .IsCrouching;
-            }
             else if (interactionType == ButtonInteractionType.InventoryOpen)
             {
                 _localPlayer.LocalController.Interaction.OpenInventory();
@@ -105,6 +102,24 @@ namespace Project.States
             else if (interactionType == ButtonInteractionType.InventoryClose)
             {
                 _localPlayer.LocalController.Interaction.CloseInventory();
+            }
+        }
+
+        private void Interaction_OnRadialMenuAction(ERadialMenuActionType type)
+        {
+            if (type == ERadialMenuActionType.ToggleCrouch)
+            {
+                _localPlayer.LocalController.IsCrouching = !_localPlayer
+                    .LocalController
+                    .IsCrouching;
+
+                _playerInteraction.SetActiveRadialMenu(false);
+            }
+            else if (type == ERadialMenuActionType.Menu)
+            {
+                _shutdownManager.GoToMenu();
+
+                _playerInteraction.SetActiveRadialMenu(false);
             }
         }
 

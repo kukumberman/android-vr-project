@@ -62,6 +62,8 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     public float HitDistance { get; private set; }
 
+    public float MaxDistance => _maxDistance;
+
     private void Start()
     {
         var inputModule = EventSystem.current.GetComponent<StandaloneInputModule>();
@@ -78,7 +80,7 @@ public sealed class PointerRaycastController : MonoBehaviour
 
     private void Update()
     {
-        _ray = new Ray(_origin.position, _origin.forward);
+        _ray = GetRay();
 
         if (ShouldProcessGraphicRaycast && EventSystem.current.IsPointerOverGameObject())
         {
@@ -94,6 +96,11 @@ public sealed class PointerRaycastController : MonoBehaviour
             var color = _gazedAtObject != null ? Color.green : Color.red;
             Debug.DrawLine(_ray.origin, _ray.GetPoint(HitDistance), color);
         }
+    }
+
+    public Ray GetRay()
+    {
+        return new Ray(_origin.position, _origin.forward);
     }
 
     private void ProcessGraphicRaycast()
@@ -220,7 +227,7 @@ public sealed class PointerRaycastController : MonoBehaviour
         OnPointerDoneEvent?.Invoke();
     }
 
-    private void SetGazedObject(GameObject gazedAt)
+    public void SetGazedObject(GameObject gazedAt)
     {
         if (_gazedAtObject == gazedAt)
         {

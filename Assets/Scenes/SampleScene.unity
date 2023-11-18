@@ -1145,6 +1145,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c4d9382a57f8bd4f99c4db02820f30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _sceneAsset: {fileID: 102900000, guid: d028e6315b30cca42a8b16c3d5a202ed, type: 3}
+  _gameplaySceneName: Scene Level 1
   _menuCameraController: {fileID: 404497441}
   _playerPrefab: {fileID: 1205594514977282338, guid: 63251250dc854ee4898786e29a87cc07, type: 3}
 --- !u!1 &1547025412

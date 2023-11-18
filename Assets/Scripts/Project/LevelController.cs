@@ -5,7 +5,13 @@ using UnityEngine.SceneManagement;
 
 public class LevelController : MonoBehaviour
 {
-    private const string kTempSceneName = "Scene Level 1";
+#if UNITY_EDITOR
+    [SerializeField]
+    private UnityEditor.SceneAsset _sceneAsset;
+#endif
+
+    [SerializeField]
+    private string _gameplaySceneName;
 
     [SerializeField]
     private PlayerCameraController _menuCameraController;
@@ -21,6 +27,16 @@ public class LevelController : MonoBehaviour
 
     private LocationLevelView _locationView;
 
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (_sceneAsset != null)
+        {
+            _gameplaySceneName = _sceneAsset.name;
+        }
+    }
+#endif
+
     public void LoadScene()
     {
         //NetworkManager.Singleton.OnClientConnectedCallback += Singleton_OnClientConnectedCallback;
@@ -29,7 +45,7 @@ public class LevelController : MonoBehaviour
         NetworkManager.Singleton.SceneManager.OnLoadComplete -= SceneManager_OnLoadComplete;
         NetworkManager.Singleton.SceneManager.OnLoadComplete += SceneManager_OnLoadComplete;
 
-        NetworkManager.Singleton.SceneManager.LoadScene(kTempSceneName, LoadSceneMode.Additive);
+        NetworkManager.Singleton.SceneManager.LoadScene(_gameplaySceneName, LoadSceneMode.Additive);
     }
 
     public void UnloadScene()
@@ -38,7 +54,7 @@ public class LevelController : MonoBehaviour
         NetworkManager.Singleton.OnClientDisconnectCallback -= Singleton_OnClientDisconnectCallback;
 
         _locationView = null;
-        var scene = SceneManager.GetSceneByName(kTempSceneName);
+        var scene = SceneManager.GetSceneByName(_gameplaySceneName);
         SceneManager.UnloadSceneAsync(scene);
     }
 

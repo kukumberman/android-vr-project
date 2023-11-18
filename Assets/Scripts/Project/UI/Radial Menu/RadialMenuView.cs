@@ -12,6 +12,9 @@ public sealed class RadialMenuView : MonoBehaviour
     [SerializeField]
     private Text _txtDescription;
 
+    [SerializeField]
+    private bool _flagAngle;
+
     [Header("Radius")]
     [SerializeField]
     private float _innerRadius;
@@ -38,10 +41,7 @@ public sealed class RadialMenuView : MonoBehaviour
     private Vector2 _targetEulerAngles;
     private Vector3 _smoothEulerAngles;
 
-    public float AngleStep => _angleStep;
     public RadialMenuItemView[] Items => _items;
-    public float InnerRadius => _innerRadius;
-    public float OuterRadius => _outerRadius;
 
     private void Update()
     {
@@ -76,7 +76,13 @@ public sealed class RadialMenuView : MonoBehaviour
             // Dima:
             // add offset since element is "mirrored" - left edge is located at NW
             // do not add offset if left edge is located at N
-            angle += halfStep;
+            // update:
+            // angle measurement can be configured, however center of the radial element should be located at N and edges at NW/NE
+
+            if (!_flagAngle)
+            {
+                angle += halfStep;
+            }
 
             angle = -angle;
             item.SetRotationAngle(angle);
@@ -91,6 +97,22 @@ public sealed class RadialMenuView : MonoBehaviour
         _txtDescription.gameObject.SetActive(active);
 
         _txtDescription.text = type.ToString();
+    }
+
+    public int AngleToIndex(float angle)
+    {
+        if (_flagAngle)
+        {
+            return Mathf.RoundToInt(angle / _angleStep) % _items.Length;
+        }
+
+        return Mathf.FloorToInt(angle / _angleStep);
+    }
+
+    public bool IsCursorInsideItemRadius(Vector2 cursorLocalPosition)
+    {
+        var pixelDistanceFromCenter = cursorLocalPosition.magnitude;
+        return pixelDistanceFromCenter > _innerRadius && pixelDistanceFromCenter < _outerRadius;
     }
 
     private void HandleParallaxRotation()

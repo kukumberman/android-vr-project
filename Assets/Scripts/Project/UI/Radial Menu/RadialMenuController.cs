@@ -161,7 +161,7 @@ public sealed class RadialMenuController : MonoBehaviour
             _angle += 360;
         }
 
-        _selectedItemIndex = Mathf.FloorToInt(_angle / _view.AngleStep);
+        _selectedItemIndex = _view.AngleToIndex(_angle);
 
         if (_selectedItemIndexPreviousFrame != _selectedItemIndex)
         {
@@ -170,10 +170,7 @@ public sealed class RadialMenuController : MonoBehaviour
             _selectedItemIndexPreviousFrame = _selectedItemIndex;
         }
 
-        var pixelDistanceFromCenter = _intersectionLocalPosition.magnitude;
-        _isHoverOverRadialItem =
-            pixelDistanceFromCenter > _view.InnerRadius
-            && pixelDistanceFromCenter < _view.OuterRadius;
+        _isHoverOverRadialItem = _view.IsCursorInsideItemRadius(_intersectionLocalPosition);
 
         if (_isHoverOverRadialItem != _isHoverOverRadialItemPreviousFrame)
         {

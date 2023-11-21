@@ -1,6 +1,7 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
-[System.Serializable]
+[Serializable]
 public sealed class GridPlacement
 {
     public Vector2Int GridSize = Vector2Int.one;
@@ -27,5 +28,15 @@ public sealed class GridPlacement
         pos *= ChunkSize;
         pos += spacingOffset;
         return pos;
+    }
+
+    public Vector2 GetPositionWithoutPivot(int x, int y)
+    {
+        Vector2 xy = new Vector2(x, y);
+        Vector2 centerOffset = Vector2.one * 0.5f;
+        Vector2 gridOffset = new Vector2(-GridSize.x * 0.5f, -GridSize.y * 0.5f);
+        Vector2 pos = gridOffset + xy + centerOffset;
+        Vector2 position = pos * ChunkSize + pos * Spacing;
+        return position;
     }
 }
